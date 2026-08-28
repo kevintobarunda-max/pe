@@ -88,6 +88,8 @@ body{background:#6b7280;font-family:Arial,Helvetica,sans-serif;color:#000}
   font-family:inherit;font-size:13px;background:#fff;color:#000;min-height:28px;
 }
 .ff input:focus,.ff select:focus{outline:none;border-color:#0b3f7a;box-shadow:0 0 0 2px rgba(11,63,122,.15)}
+input.rut-mal{border-color:#c0392b !important;background:#fff5f4 !important}
+table.ftbl input.rut-mal{background:#fff1ef !important;outline:2px solid #c0392b;outline-offset:-2px}
 .ff input.money{text-align:right}
 .ff input[readonly]{background:#eef2f7;font-weight:700}
 .ff .note{font-size:10px;color:#64748b;margin-top:1px}
@@ -1266,6 +1268,7 @@ document.addEventListener('input', e=>{
 document.addEventListener('blur', e=>{
   const el=e.target;
   if(!el.classList) return;
+  if(el.dataset && el.dataset.bind) return;   /* los campos de captura se formatean en vivo */
   if(el.classList.contains('rut') && el.value.trim()!=='') el.value = fmtRutFull(el.value);
   if(el.classList.contains('rutb') && el.value.trim()!==''){
     el.value = fmtRutBody(el.value);
@@ -1631,9 +1634,11 @@ function widget(name, tipo, pair){
     if(tipo==='money') el.classList.add('money');
     if(tipo==='fecha'){ el.classList.add('fecha'); el.placeholder='dd/mm/aaaa'; }
     if(tipo==='hora'){ el.classList.add('hora'); el.placeholder='hh:mm'; }
-    if(tipo==='rutb') el.classList.add('rutb');
-    if(tipo==='rut')  el.classList.add('rut');
+    if(tipo==='rutb'){ el.classList.add('rutb'); el.maxLength=10; el.placeholder='12.345.678'; el.inputMode='numeric'; }
+    if(tipo==='rut'){  el.classList.add('rut');  el.maxLength=12; el.placeholder='12.345.678-9'; el.inputMode='text'; }
     if(tipo==='dv')   el.maxLength=1;
+    /* las columnas de RUT de las tablas también llevan la máscara */
+    if(el.classList.contains('rut') && !tipo){ el.maxLength=12; el.placeholder='12.345.678-9'; }
   }
   el.dataset.bind = name;
   el._twin = d; d._twin = el; d.readOnly = true;
@@ -1738,9 +1743,66 @@ function refrescarComunas(regionName, valor){
   });
 }
 
+/* ==================================================================
+   R.U.T. CON PUNTOS Y GUION AUTOMÁTICOS MIENTRAS SE ESCRIBE
+   ================================================================== */
+/* Rut completo: hasta 9 caracteres significativos (8 del cuerpo + dígito
+   verificador). El guion aparece cuando ya hay cuerpo suficiente o cuando
+   la persona lo escribe.                                               */
+function fmtRutVivo(v){
+  const bruto = String(v||'');
+  const guion = bruto.indexOf('-')>=0;
+  let c = limpiaRut(bruto).slice(0,9);
+  if(!c) return '';
+  if(guion || c.length>=8){
+    const cuerpo=c.slice(0,-1), dv=c.slice(-1);
+    return (cuerpo?miles(cuerpo):'')+'-'+dv;
+  }
+  return miles(c);
+}
+/* Solo el cuerpo (el dígito verificador va en su propio cuadro) */
+function fmtRutCuerpoVivo(v){
+  const c=String(v||'').replace(/\D/g,'').slice(0,8);
+  return c?miles(c):'';
+}
+/* aplica la máscara conservando la posición del cursor */
+function mascaraRut(el, completo){
+  const pos = el.selectionStart===null ? el.value.length : el.selectionStart;
+  const signifAntes = limpiaRut(el.value.slice(0,pos)).length;
+  el.value = completo ? fmtRutVivo(el.value) : fmtRutCuerpoVivo(el.value);
+  let i=0, n=0;
+  while(i<el.value.length && n<signifAntes){
+    if(/[0-9kK]/.test(el.value[i])) n++;
+    i++;
+  }
+  while(i<el.value.length && /[.\-]/.test(el.value[i])) i++;
+  try{ el.setSelectionRange(i,i); }catch(e){}
+}
+/* dígito verificador automático en su cuadro (formulario de Solicitud) */
+function dvAutomatico(el){
+  const cuerpo = el.value.replace(/\D/g,'');
+  const dvDoc = docEl(String(el.dataset.bind||'').replace(/\.run$/,'.dv'));
+  if(!dvDoc) return;
+  dvDoc.value = cuerpo.length>=7 ? dvRut(cuerpo) : '';
+  if(dvDoc._twin) dvDoc._twin.value = dvDoc.value;
+}
+/* aviso discreto si el dígito verificador no calza (solo en pantalla) */
+function marcarRut(el){
+  const c = limpiaRut(el.value);
+  let ok = true;
+  if(c.length>=8){
+    const cuerpo=c.slice(0,-1), dv=c.slice(-1);
+    ok = /^\d+$/.test(cuerpo) && dvRut(cuerpo)===dv;
+  }
+  el.classList.toggle('rut-mal', !ok);
+  el.title = ok ? '' : 'El dígito verificador no corresponde a este número';
+}
+
 document.addEventListener('input', e=>{
   const el=e.target;
   if(!el.dataset || !el.dataset.bind) return;
+  if(el.classList.contains('rut')){ mascaraRut(el,true); marcarRut(el); }
+  else if(el.classList.contains('rutb')){ mascaraRut(el,false); dvAutomatico(el); }
   if(el._twin) el._twin.value = el.value;
   recalc(); sincronizarCalculados(); autosave();
 },false);
@@ -1767,15 +1829,13 @@ document.addEventListener('blur', e=>{
   const el=e.target;
   if(!el.dataset || !el.dataset.bind) return;
   if(el.classList.contains('rutb') && el.value.trim()!==''){
-    el.value = fmtRutBody(el.value);
-    const cuerpo = el.value.replace(/\D/g,'');
-    if(cuerpo.length>=7){
-      const dvName = el.dataset.bind.replace(/\.run$/,'.dv');
-      const dvDoc = docEl(dvName);
-      if(dvDoc){ dvDoc.value = dvRut(cuerpo); if(dvDoc._twin) dvDoc._twin.value = dvDoc.value; }
-    }
+    el.value = fmtRutCuerpoVivo(el.value);
+    dvAutomatico(el);
   }
-  if(el.classList.contains('rut') && el.value.trim()!=='') el.value = fmtRutFull(el.value);
+  if(el.classList.contains('rut') && el.value.trim()!==''){
+    el.value = fmtRutVivo(el.value);
+    marcarRut(el);
+  }
   if(el._twin) el._twin.value = el.value;
   autosave();
 }, true);
