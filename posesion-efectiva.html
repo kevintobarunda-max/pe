@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posesión Efectiva — Formularios SRCeI</title>
+<style>
+/* ==========================================================
+   BASE / BARRA DE HERRAMIENTAS (no se imprime)
+   ========================================================== */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#6b7280;font-family:Arial,Helvetica,sans-serif;color:#000}
+
+.bar{
+  position:sticky;top:0;z-index:50;background:#fff;border-bottom:2px solid #0b3f7a;
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:7px 12px;
+  box-shadow:0 2px 8px rgba(0,0,0,.25);font-size:12.5px;
+}
+.bar .ttl{font-weight:700;font-size:13px;margin-right:auto;color:#0b3f7a}
+.btn{
+  border:1px solid #c6ccd6;background:#fff;padding:6px 11px;border-radius:5px;
+  cursor:pointer;font-size:12.5px;font-family:inherit;white-space:nowrap;
+}
+.btn:hover{background:#eef1f6}
+.btn-primary{background:#0b3f7a;border-color:#0b3f7a;color:#fff;font-weight:700}
+.btn-primary:hover{background:#093361}
+.bar select{border:1px solid #c6ccd6;border-radius:5px;padding:5px;font-size:12.5px}
+
+.tabs{display:flex;gap:5px;padding:8px 12px 0;background:#6b7280}
+.tab{
+  border:1px solid #454b57;border-bottom:none;background:#cfd4dc;color:#333;
+  padding:7px 16px;border-radius:7px 7px 0 0;cursor:pointer;font-size:12.5px;font-weight:700;
+  font-family:inherit;
+}
+.tab.active{background:#fff;color:#0b3f7a}
+
+.zone{padding:10px 0 40px;overflow-x:auto}
+.doc{display:none}
+.doc.active{display:block}
+
+/* ==========================================================
+   DOS PANELES: izquierda campos · derecha vista previa
+   ========================================================== */
+.split{display:flex;height:calc(100vh - 96px);align-items:stretch}
+.pane{overflow:auto}
+.pane-form{
+  flex:0 0 42%;max-width:42%;background:#f4f6f9;border-right:3px solid #0b3f7a;
+  padding:0 0 40px;
+}
+.pane-prev{flex:1 1 auto;background:#6b7280;min-width:0}
+.prev-tit{
+  position:sticky;top:0;z-index:5;background:#4b5563;color:#fff;
+  font-size:11.5px;font-weight:700;padding:5px 12px;letter-spacing:.4px;
+}
+@media(max-width:1100px){
+  .split{display:block;height:auto}
+  .pane-form{flex:none;max-width:none;border-right:none;border-bottom:3px solid #0b3f7a}
+  .pane{overflow:visible}
+}
+
+/* ---------- formulario de captura (panel izquierdo) ---------- */
+.grp{background:#fff;border:1px solid #cbd3de;border-radius:6px;margin:8px 10px}
+.grp > summary{
+  cursor:pointer;list-style:none;padding:7px 10px;font-weight:700;font-size:12px;
+  color:#0b3f7a;background:#e8eef7;border-radius:5px 5px 0 0;
+}
+.grp > summary::-webkit-details-marker{display:none}
+.grp > summary::before{
+  content:"";display:inline-block;vertical-align:middle;margin-right:6px;
+  width:0;height:0;border-left:5px solid #0b3f7a;border-top:4px solid transparent;
+  border-bottom:4px solid transparent;transition:transform .15s;
+}
+.grp[open] > summary::before{transform:rotate(90deg)}
+.grp .body{padding:8px 10px 10px}
+.hoja-h{
+  margin:14px 10px 4px;color:#fff;font-size:12px;font-weight:700;letter-spacing:.4px;
+  background:#0b3f7a;padding:5px 10px;border-radius:5px;
+}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.fgrid.one{grid-template-columns:1fr}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr}}
+.ff{display:flex;flex-direction:column;min-width:0}
+.ff.w2{grid-column:span 2}
+.ff > label{font-size:10.5px;font-weight:700;color:#374b63;margin-bottom:2px;line-height:1.2}
+.ff input,.ff select{
+  width:100%;border:1px solid #b9c2cf;border-radius:4px;padding:4px 6px;
+  font-family:inherit;font-size:13px;background:#fff;color:#000;min-height:28px;
+}
+.ff input:focus,.ff select:focus{outline:none;border-color:#0b3f7a;box-shadow:0 0 0 2px rgba(11,63,122,.15)}
+input.rut-mal{border-color:#c0392b !important;background:#fff5f4 !important}
+table.ftbl input.rut-mal{background:#fff1ef !important;outline:2px solid #c0392b;outline-offset:-2px}
+.ff input.money{text-align:right}
+.ff input[readonly]{background:#eef2f7;font-weight:700}
+.ff .note{font-size:10px;color:#64748b;margin-top:1px}
+
+.ftbl-w{overflow-x:auto;border:1px solid #cbd3de;border-radius:5px;margin-top:4px}
+table.ftbl{border-collapse:collapse;font-size:12px;width:100%}
+table.ftbl th,table.ftbl td{border:1px solid #d7dde6;padding:0}
+table.ftbl th{
+  background:#eef2f7;font-size:10px;text-transform:none;padding:3px 4px;
+  color:#37485f;font-weight:700;white-space:nowrap;
+}
+table.ftbl td.n{background:#f6f8fa;text-align:center;font-size:10.5px;font-weight:700;width:26px}
+table.ftbl input,table.ftbl select{
+  border:none;width:100%;min-height:26px;font-family:inherit;font-size:12px;
+  padding:2px 4px;background:transparent;color:#000;
+}
+table.ftbl input:focus,table.ftbl select:focus{outline:2px solid #0b3f7a;outline-offset:-2px}
+table.ftbl input.money{text-align:right}
+table.ftbl tr:nth-child(even) td{background:#fafbfd}
+
+/* la vista previa no se edita: se llena desde la izquierda */
+.pane-prev input{cursor:pointer}
+.pane-prev input:focus{outline:2px solid #0b3f7a;outline-offset:-1px}
+
+/* ---------- logotipo ---------- */
+.logo{width:25mm;display:block}
+.logo img{width:100%;height:auto;display:block}
+.logo svg{width:100%;height:auto;display:block}
+
+/* ==========================================================
+   HOJA (réplica del documento)
+   ========================================================== */
+.sheet{
+  background:#fff;margin:0 auto 12px;position:relative;
+  box-shadow:0 4px 18px rgba(0,0,0,.4);
+  font-size:7.5pt;line-height:1.15;
+}
+.sheet.land{width:297mm;height:210mm;padding:6mm 7mm}
+.sheet.port{width:210mm;height:297mm;padding:10mm 14mm}
+
+/* ---- textos del formulario ---- */
+.h1{text-align:center;font-weight:700;font-size:10.5pt;letter-spacing:.2px}
+.h1b{text-align:center;font-weight:700;font-size:9pt}
+.it{text-align:center;font-style:italic;font-size:8pt}
+.sec-t{font-weight:700;font-size:7.6pt;margin:1.2mm 0 .6mm}
+.small{font-size:6pt}
+.foot-web{position:absolute;bottom:3mm;left:7mm;font-style:italic;font-size:7.5pt}
+.foot-web.port{left:14mm}
+
+/* ---- caja de campo con rótulo interior ---- */
+.fld{
+  border:.5pt solid #000;height:7.6mm;position:relative;overflow:hidden;
+  padding:2.9mm 0 0 0;
+}
+.fld.h2r{height:11mm}
+.sq.sm{width:3.2mm;height:3.2mm}
+.sq.sm input{font-size:6.4pt}
+.chk2{display:flex;align-items:center;gap:1mm;font-size:5.4pt;font-weight:700;font-style:italic}
+.chk2 + .chk2{margin-top:.8mm}
+.fld > .lb{
+  position:absolute;top:.35mm;left:.7mm;font-size:5.4pt;font-weight:700;
+  font-style:italic;white-space:nowrap;
+}
+.fld > input,.fld > textarea{
+  border:none;background:transparent;width:100%;height:4.2mm;
+  font:inherit;font-size:8pt;padding:0 .8mm;outline:none;
+}
+.fld > textarea{height:100%;resize:none;font-size:8pt;line-height:1.25}
+.nb{border:none}
+.row{display:flex}
+.row > *{flex:1 1 0;min-width:0}
+.mt{margin-top:1mm}
+
+/* ---- cuadro de código (1 dígito) ---- */
+.sq{
+  display:inline-block;width:4.4mm;height:4.4mm;border:.5pt solid #000;
+  vertical-align:middle;
+}
+.sq input{
+  border:none;background:transparent;width:100%;height:100%;text-align:center;
+  font:inherit;font-size:8pt;padding:0;outline:none;
+}
+.leg{display:inline-block;font-size:5pt;line-height:1.18;vertical-align:middle;margin-left:1mm}
+.codebox{display:flex;align-items:center;gap:1mm}
+
+/* ---- tablas del formulario ---- */
+table.frm{border-collapse:collapse;width:100%;table-layout:fixed}
+table.frm th,table.frm td{border:.5pt solid #000;padding:0;vertical-align:middle}
+table.frm th{font-size:5.4pt;font-weight:700;text-align:center;padding:.4mm .3mm;line-height:1.1}
+table.frm td{height:4.6mm}
+table.frm td.n{text-align:center;font-size:6pt;font-weight:700}
+table.frm input{
+  border:none;background:transparent;width:100%;height:4.4mm;
+  font:inherit;font-size:7pt;padding:0 .6mm;outline:none;
+}
+table.frm input.money{text-align:right}
+table.frm input.mid{text-align:center}
+table.frm td.tl{font-size:5.6pt;font-weight:700;text-align:right;padding:0 1mm}
+table.frm td.tv{font-size:7pt;font-weight:700;text-align:right;padding:0 1mm}
+table.frm th.vert span{
+  writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block;
+}
+table.frm .tall{height:12mm}
+table.frm .tall2{height:16mm}
+.nowrapcell{white-space:nowrap}
+
+/* ---- logotipo SRCeI (aproximación) ---- */
+
+/* ---- firmas / notas ---- */
+.firma-l{border-top:.5pt solid #000;width:70mm;margin:14mm auto 0;text-align:center;font-size:8pt;padding-top:1mm}
+.declara{text-align:center;font-weight:700;font-style:italic;font-size:8pt;margin:2mm 0}
+.bullets{font-size:7.4pt;margin:1.5mm 0}
+.bullets .bl{display:flex;gap:2mm;margin:1.4mm 0}
+.bullets .bl .mk{
+  flex:0 0 2.6mm;height:2.6mm;margin-top:.6mm;position:relative;
+}
+.bullets .bl .mk::before,.bullets .bl .mk::after{
+  content:"";position:absolute;background:#2a5db0;
+}
+.bullets .bl .mk::before{left:0;top:1mm;width:2.6mm;height:.6mm}
+.bullets .bl .mk::after{top:0;left:1mm;height:2.6mm;width:.6mm}
+.nota-f{font-weight:700;font-size:7.4pt;text-align:center;margin-top:2mm}
+
+.hint{font-size:10px;color:#e6e9ee}
+.warn{background:#fff8e1;border:1px solid #e0c56b;padding:6px 9px;border-radius:5px;font-size:11.5px;margin:0 12px 8px;color:#4a3c10}
+.toast{
+  position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(18px);
+  background:#111827;color:#fff;padding:9px 16px;border-radius:7px;font-size:12.5px;
+  opacity:0;pointer-events:none;transition:.22s;z-index:99;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.aux{font-size:9.5px;color:#334155;background:#e2e8f0;border:1px dashed #94a3b8;border-radius:4px;padding:1px 5px;margin-left:4px}
+
+/* ==========================================================
+   IMPRESIÓN
+   ========================================================== */
+@media print{
+  body{background:#fff}
+  .bar,.tabs,.warn,.no-print,.aux,.prev-tit,.pane-form{display:none !important}
+  .split{display:block;height:auto}
+  .pane,.pane-prev{overflow:visible;background:#fff;flex:none;max-width:none}
+  .zone{padding:0;overflow:visible}
+  .doc{display:none !important}
+  .doc.active{display:block !important}
+  .sheet{
+    box-shadow:none;margin:0;zoom:1 !important;
+    page-break-after:always;break-after:page;
+  }
+  .sheet:last-child{page-break-after:auto;break-after:auto}
+  input,textarea{color:#000 !important}
+  input::placeholder,textarea::placeholder{color:transparent !important}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="ttl">Formularios SRCeI · Posesión Efectiva Intestada</span>
+  <label class="hint" style="color:#334155">Zoom</label>
+  <select id="zoom">
+    <option value="0.6">60 %</option>
+    <option value="0.75">75 %</option>
+    <option value="0.9">90 %</option>
+    <option value="1" selected>100 %</option>
+    <option value="1.25">125 %</option>
+  </select>
+  <button class="btn" id="btn-save">💾 Guardar datos</button>
+  <button class="btn" id="btn-load">📂 Cargar datos</button>
+  <button class="btn" id="btn-logo" title="Cargar el logotipo oficial (PNG o JPG) para reemplazar la versión vectorial">🖼️ Logo</button>
+  <button class="btn" id="btn-clear">🧹 Limpiar hoja</button>
+  <input type="file" id="filelogo" accept="image/*" hidden>
+  <button class="btn btn-primary" id="btn-pdf">🖨️ Exportar PDF</button>
+  <input type="file" id="file" accept=".json" hidden>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-doc="pe">Solicitud de Posesión Efectiva (4 hojas)</button>
+  <button class="tab" data-doc="mod">Formulario de Modificación (3 hojas)</button>
+</div>
+
+<div class="split" id="split">
+
+  <!-- ================= PANEL IZQUIERDO · CAMPOS A LLENAR ================= -->
+  <div class="pane pane-form no-print" id="pane-form">
+    <div class="warn">
+      Escriba aquí; a la derecha ve el documento tal como se imprimirá. Al exportar elija
+      <strong>Guardar como PDF</strong>, tamaño <strong>A4</strong>, márgenes <strong>Ninguno</strong>
+      y active <strong>Gráficos de fondo</strong>.
+    </div>
+    <div id="form-pe"></div>
+    <div id="form-mod" hidden></div>
+  </div>
+
+  <!-- ================= PANEL DERECHO · VISTA PREVIA ================= -->
+  <div class="pane pane-prev" id="pane-prev">
+    <div class="prev-tit no-print">Vista previa del documento</div>
+    <div class="zone" id="zone">
+
+<!-- ==========================================================================
+     DOCUMENTO 1 · SOLICITUD DE POSESIÓN EFECTIVA  (4 hojas, A4 horizontal)
+     ========================================================================== -->
+<div class="doc active" id="doc-pe">
+
+  <!-- ------------------------------- HOJA 1 ------------------------------- -->
+  <div class="sheet land">
+    <div class="h1">SOLICITUD POSESIÓN EFECTIVA ANTE EL SERVICIO DE REGISTRO CIVIL E IDENTIFICACIÓN</div>
+    <div class="it">( Llenar este formulario con letra de imprenta )</div>
+
+    <table class="frm" style="width:120mm;margin-top:1.2mm">
+      <colgroup><col style="width:34%"><col style="width:22%"><col style="width:24%"><col style="width:20%"></colgroup>
+      <tr><th>O F I C I N A</th><th>NUMERO</th><th>FECHA</th><th>HORA</th></tr>
+      <tr>
+        <td><input name="pe.of.oficina"></td>
+        <td><input name="pe.of.numero"></td>
+        <td><input class="mid fecha" name="pe.of.fecha" placeholder="dd/mm/aaaa"></td>
+        <td><input class="mid hora" name="pe.of.hora" placeholder="hh:mm"></td>
+      </tr>
+    </table>
+
+    <div style="display:flex;gap:2mm;margin-top:1.2mm">
+
+      <!-- ============ COLUMNA 1 · CAUSANTE ============ -->
+      <div style="width:92mm">
+        <div class="sec-t">DATOS DEL CAUSANTE:</div>
+        <div class="fld h2r">
+          <span class="lb">R.U.N. / R.U.T.</span>
+          <div style="display:flex;align-items:center;padding:0 1mm">
+            <input style="width:44mm" name="pe.cau.run"><span style="font-size:8pt">-</span>
+            <span class="sq" style="margin-left:.8mm"><input maxlength="1" name="pe.cau.dv"></span>
+            <div style="margin-left:4mm">
+              <div class="chk2"><span class="sq sm"><input maxlength="1" name="pe.cau.esrun"></span><span>R.U.N.</span></div>
+              <div class="chk2"><span class="sq sm"><input maxlength="1" name="pe.cau.esrut"></span><span>R.U.T.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="fld mt"><span class="lb">AP. PATERNO:</span><input name="pe.cau.appat"></div>
+        <div class="fld mt"><span class="lb">AP. MATERNO:</span><input name="pe.cau.apmat"></div>
+        <div class="fld mt"><span class="lb">NOMBRES:</span><input name="pe.cau.nombres"></div>
+        <div class="fld mt"><span class="lb">ACTIVIDAD, PROFESION U OFICIO:</span><input name="pe.cau.oficio"></div>
+
+        <div class="row mt" style="gap:1mm">
+          <div style="flex:0 0 27mm">
+            <div class="small" style="font-weight:700;font-style:italic">FECHA DEFUNCIÓN</div>
+            <table class="frm">
+              <colgroup><col style="width:26%"><col style="width:26%"><col style="width:48%"></colgroup>
+              <tr><th>D D</th><th>M M</th><th>A A A A</th></tr>
+              <tr>
+                <td><input class="mid" maxlength="2" name="pe.cau.fdef.d"></td>
+                <td><input class="mid" maxlength="2" name="pe.cau.fdef.m"></td>
+                <td><input class="mid" maxlength="4" name="pe.cau.fdef.a"></td>
+              </tr>
+            </table>
+          </div>
+          <div style="flex:0 0 27mm">
+            <div class="small" style="font-weight:700;font-style:italic">FECHA DE NACIMIENTO</div>
+            <table class="frm">
+              <colgroup><col style="width:26%"><col style="width:26%"><col style="width:48%"></colgroup>
+              <tr><th>D D</th><th>M M</th><th>A A A A</th></tr>
+              <tr>
+                <td><input class="mid" maxlength="2" name="pe.cau.fnac.d"></td>
+                <td><input class="mid" maxlength="2" name="pe.cau.fnac.m"></td>
+                <td><input class="mid" maxlength="4" name="pe.cau.fnac.a"></td>
+              </tr>
+            </table>
+          </div>
+          <div style="flex:0 0 19mm">
+            <div class="small" style="font-weight:700;font-style:italic">ESTADO CIVIL</div>
+            <div class="codebox">
+              <span class="sq"><input maxlength="1" name="pe.cau.ecivil"></span>
+              <span class="leg">1 : Soltero<br>2 : Casado<br>3 : Viudo<br>4 : Divorciado</span>
+            </div>
+          </div>
+          <div style="flex:1">
+            <div class="small" style="font-weight:700;font-style:italic">NACIONALIDAD</div>
+            <div class="codebox">
+              <span class="sq"><input maxlength="1" name="pe.cau.nac"></span>
+              <span class="leg">1 : Chileno<br>2 : Extranjero</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-t">PARTIDA DE DEFUNCIÓN:</div>
+        <div class="row" style="gap:1mm">
+          <div class="fld" style="flex:1.4"><span class="lb">CIRCUNSCRIPCION:</span><input name="pe.def.circ"></div>
+          <div class="fld" style="flex:1"><span class="lb">TIPO DE REGISTRO:</span><input name="pe.def.tiporeg"></div>
+          <div class="fld" style="flex:0 0 16mm"><span class="lb">AÑO:</span><input name="pe.def.anio"></div>
+        </div>
+        <div class="row mt" style="gap:1mm">
+          <div class="fld" style="flex:0 0 24mm"><span class="lb">N° INSCRIPCION:</span><input name="pe.def.ninsc"></div>
+          <div class="fld" style="flex:1"><span class="lb">LUGAR DE LA DEFUNCION:</span><input name="pe.def.lugar"></div>
+        </div>
+
+        <div class="sec-t">ÚLTIMO DOMICILIO DEL CAUSANTE:</div>
+        <div class="row" style="gap:1mm">
+          <div class="fld" style="flex:1"><span class="lb">CALLE:</span><input name="pe.dom.calle"></div>
+          <div class="fld" style="flex:0 0 16mm"><span class="lb">N°:</span><input name="pe.dom.numero"></div>
+          <div class="fld" style="flex:0 0 14mm"><span class="lb">LETRA:</span><input name="pe.dom.letra"></div>
+        </div>
+        <div class="fld mt"><span class="lb">RESTO DE DOMICILIO:</span><input name="pe.dom.resto"></div>
+        <div class="row mt" style="gap:1mm">
+          <div class="fld" style="flex:1"><span class="lb">COMUNA:</span><input name="pe.dom.comuna"></div>
+          <div class="fld" style="flex:1"><span class="lb">REGIÓN:</span><input name="pe.dom.region"></div>
+        </div>
+
+        <div class="row mt" style="gap:2mm">
+          <div style="flex:1">
+            <div class="small" style="font-weight:700;font-style:italic">RÉGIMEN PATRIMONIAL:</div>
+            <div class="codebox">
+              <span class="sq"><input maxlength="1" name="pe.reg.patrimonial"></span>
+              <span class="leg">1 : Sociedad Conyugal<br>2 : Separación de Bienes<br>3 : Participación en los Gananciales<br>4 : Ninguno<br>5 : Matrimonio en extranjero</span>
+            </div>
+          </div>
+          <div style="flex:1">
+            <div class="small" style="font-weight:700;font-style:italic">SUBINSCRIPCIONES MATRIMONIO</div>
+            <div class="codebox">
+              <span class="sq"><input maxlength="1" name="pe.reg.subinsc"></span>
+              <span class="leg">1 : Nulidad de matrimonio<br>2 : Separación de Bienes después del matrimonio<br>3 : Participación en los Gananciales después del matrimonio<br>4 : Divorcio sin disolución de vínculo<br>5 : Divorcio con disolución de vínculo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ COLUMNA 2 · SOLICITANTE ============ -->
+      <div style="width:92mm">
+        <div class="sec-t">DATOS DEL SOLICITANTE</div>
+        <div class="fld h2r">
+          <span class="lb">R.U.N. / R.U.T.</span>
+          <div style="display:flex;align-items:center;padding:0 1mm">
+            <input style="width:44mm" name="pe.sol.run"><span style="font-size:8pt">-</span>
+            <span class="sq" style="margin-left:.8mm"><input maxlength="1" name="pe.sol.dv"></span>
+            <div style="margin-left:4mm">
+              <div class="chk2"><span class="sq sm"><input maxlength="1" name="pe.sol.esrun"></span><span>R.U.N.</span></div>
+              <div class="chk2"><span class="sq sm"><input maxlength="1" name="pe.sol.esrut"></span><span>R.U.T.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="row mt" style="gap:1mm">
+          <div class="fld" style="flex:1"><span class="lb">NOMBRES:</span><input name="pe.sol.nombres"></div>
+          <div style="flex:0 0 26mm">
+            <div class="small" style="font-weight:700;font-style:italic">NACIONALIDAD</div>
+            <div class="codebox">
+              <span class="sq"><input maxlength="1" name="pe.sol.nac"></span>
+              <span class="leg">1 : Chileno<br>2 : Extranjero</span>
+            </div>
+          </div>
+        </div>
+        <div class="fld mt"><span class="lb">AP. PATERNO:</span><input name="pe.sol.appat"></div>
+        <div class="fld mt"><span class="lb">AP. MATERNO:</span><input name="pe.sol.apmat"></div>
+
+        <div class="row mt" style="gap:1mm">
+          <div style="flex:0 0 36mm">
+            <div class="small" style="font-weight:700;font-style:italic">MEDIO DE CONTACTO</div>
+            <div class="codebox">
+              <span class="sq"><input maxlength="1" name="pe.sol.medio"></span>
+              <span class="leg">1 : Domicilio<br>2 : Correo Electrónico<br>3 : Teléfono</span>
+            </div>
+          </div>
+          <div class="fld" style="flex:1"><span class="lb">CALLE:</span><input name="pe.sol.calle"></div>
+          <div class="fld" style="flex:0 0 14mm"><span class="lb">N°:</span><input name="pe.sol.numero"></div>
+          <div class="fld" style="flex:0 0 12mm"><span class="lb">LETRA:</span><input name="pe.sol.letra"></div>
+        </div>
+        <div class="fld mt"><span class="lb">RESTO DE DOMICILIO:</span><input name="pe.sol.resto"></div>
+        <div class="row mt" style="gap:1mm">
+          <div class="fld" style="flex:1"><span class="lb">COMUNA:</span><input name="pe.sol.comuna"></div>
+          <div class="fld" style="flex:1"><span class="lb">REGIÓN:</span><input name="pe.sol.region"></div>
+        </div>
+        <div class="fld mt"><span class="lb">CORREO ELECTRÓNICO:</span><input name="pe.sol.email"></div>
+        <div class="fld mt"><span class="lb">TELÉFONO:</span><input name="pe.sol.fono"></div>
+      </div>
+
+      <!-- ============ COLUMNA 3 · REPRESENTANTE O CESIONARIO ============ -->
+      <div style="width:92mm">
+        <div class="sec-t">DATOS DEL REPRESENTANTE O CESIONARIO:</div>
+        <div class="fld h2r">
+          <span class="lb">R.U.N. / R.U.T.</span>
+          <div style="display:flex;align-items:center;padding:0 1mm">
+            <input style="width:44mm" name="pe.rep.run"><span style="font-size:8pt">-</span>
+            <span class="sq" style="margin-left:.8mm"><input maxlength="1" name="pe.rep.dv"></span>
+            <div style="margin-left:4mm">
+              <div class="chk2"><span class="sq sm"><input maxlength="1" name="pe.rep.esrun"></span><span>R.U.N.</span></div>
+              <div class="chk2"><span class="sq sm"><input maxlength="1" name="pe.rep.esrut"></span><span>R.U.T.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="fld mt"><span class="lb">AP. PATERNO:</span><input name="pe.rep.appat"></div>
+        <div class="fld mt"><span class="lb">AP. MATERNO:</span><input name="pe.rep.apmat"></div>
+        <div class="fld mt"><span class="lb">NOMBRES:</span><input name="pe.rep.nombres"></div>
+
+        <div class="row mt" style="gap:1mm">
+          <div style="flex:0 0 30mm">
+            <div class="small" style="font-weight:700;font-style:italic">TIPO REPRESENTANTE</div>
+            <div class="codebox">
+              <span class="sq"><input maxlength="1" name="pe.rep.tipo"></span>
+              <span class="leg">1 : Legal<br>2 : Voluntario<br>3 : Judicial</span>
+            </div>
+          </div>
+          <div style="flex:0 0 22mm">
+            <div class="small" style="font-weight:700;font-style:italic">CESIONARIO:</div>
+            <div class="codebox">
+              <span class="sq"><input maxlength="1" name="pe.rep.cesionario"></span>
+              <span class="leg">1 : Sí<br>2 : No</span>
+            </div>
+          </div>
+          <div style="flex:1">
+            <div class="small" style="font-weight:700;font-style:italic">DOCUMENTO FUNDANTE</div>
+            <div class="codebox">
+              <span class="sq"><input maxlength="1" name="pe.rep.docfund"></span>
+              <span class="leg">1 : Instrumento Privado<br>2 : Escritura Pública<br>3 : Sentencia Judicial</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt" style="gap:1mm">
+          <div class="fld" style="flex:1"><span class="lb">AUTORIZANTE:</span><input name="pe.rep.autorizante"></div>
+          <div class="fld" style="flex:0 0 26mm"><span class="lb">FECHA</span><input class="fecha mid" name="pe.rep.fecha" placeholder="dd/mm/aaaa"></div>
+        </div>
+        <div class="row mt" style="gap:1mm">
+          <div class="fld" style="flex:1"><span class="lb">CALLE:</span><input name="pe.rep.calle"></div>
+          <div class="fld" style="flex:0 0 14mm"><span class="lb">N°:</span><input name="pe.rep.numero"></div>
+          <div class="fld" style="flex:0 0 12mm"><span class="lb">LETRA:</span><input name="pe.rep.letra"></div>
+        </div>
+        <div class="fld mt"><span class="lb">RESTO DE DOMICILIO:</span><input name="pe.rep.resto"></div>
+        <div class="row mt" style="gap:1mm">
+          <div class="fld" style="flex:1"><span class="lb">COMUNA:</span><input name="pe.rep.comuna"></div>
+          <div class="fld" style="flex:1"><span class="lb">REGIÓN:</span><input name="pe.rep.region"></div>
+        </div>
+        <div class="fld mt"><span class="lb">CORREO ELECTRÓNICO</span><input name="pe.rep.email"></div>
+        <div class="fld mt"><span class="lb">TELÉFONO:</span><input name="pe.rep.fono"></div>
+      </div>
+    </div>
+
+    <!-- ============ HEREDEROS 1 a 8 ============ -->
+    <div class="sec-t" style="margin-top:1.4mm">DATOS DE LOS HEREDEROS</div>
+    <table class="frm" data-id="pe_her" data-rows="8" data-start="1"
+           data-keys="run,nombres,ap_pat,ap_mat,f_nac,f_def,calidad,run_rep,domicilio,comuna,region,cedente">
+      <colgroup>
+        <col style="width:2.2%"><col style="width:7.5%"><col style="width:11.5%"><col style="width:9%"><col style="width:9%">
+        <col style="width:6.5%"><col style="width:6.5%"><col style="width:8%"><col style="width:8%">
+        <col style="width:14%"><col style="width:8%"><col style="width:7%"><col style="width:3.3%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>N°</th><th>R.U.N. / R.U.T.</th><th>Nombres</th><th>Apellido Paterno</th><th>Apellido Materno</th>
+          <th>Fecha<br>Nacimiento</th><th>Fecha<br>Defunción</th><th>Calidad<br>Herederos</th>
+          <th>RUN representación<br>/transmisión</th><th>Domicilio</th><th>Comuna</th><th>Región</th><th>Cedente</th>
+        </tr>
+      </thead>
+    </table>
+
+    <div class="foot-web">www.RegistroCivil.cl  ( Pagina 1 de 4 )</div>
+  </div>
+
+  <!-- ------------------------------- HOJA 2 ------------------------------- -->
+  <div class="sheet land">
+    <div class="sec-t">DATOS DE LOS HEREDEROS ( Continuación )</div>
+    <table class="frm" data-id="pe_her" data-rows="12" data-start="9"
+           data-keys="run,nombres,ap_pat,ap_mat,f_nac,f_def,calidad,run_rep,domicilio,comuna,region,cedente">
+      <colgroup>
+        <col style="width:2.2%"><col style="width:7.5%"><col style="width:11.5%"><col style="width:9%"><col style="width:9%">
+        <col style="width:6.5%"><col style="width:6.5%"><col style="width:8%"><col style="width:8%">
+        <col style="width:14%"><col style="width:8%"><col style="width:7%"><col style="width:3.3%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>N°</th><th>R.U.N. / R.U.T.</th><th>Nombres</th><th>Apellido Paterno</th><th>Apellido Materno</th>
+          <th>Fecha<br>Nacimiento</th><th>Fecha<br>Defunción</th><th>Calidad<br>Herederos</th>
+          <th>RUN representación<br>/transmisión</th><th>Domicilio</th><th>Comuna</th><th>Región</th><th>Cedente</th>
+        </tr>
+      </thead>
+    </table>
+
+    <div class="sec-t" style="margin-top:2mm">OBSERVACIONES:</div>
+    <table class="frm">
+      <tr><td class="tall"><input name="pe.obs.1"></td></tr>
+      <tr><td class="tall"><input name="pe.obs.2"></td></tr>
+      <tr><td class="tall"><input name="pe.obs.3"></td></tr>
+    </table>
+
+    <div class="declara" style="margin-top:8mm">DECLARO BAJO JURAMENTO QUE LOS DATOS CONTENIDOS EN ESTE FORMULARIO SON LA EXPRESIÓN FIEL A LA VERDAD</div>
+    <div class="firma-l">Firma Solicitante o Representante</div>
+
+    <div class="foot-web">www.RegistroCivil.cl  ( Pagina 2 de 4 )</div>
+  </div>
+
+  <!-- ------------------------------- HOJA 3 ------------------------------- -->
+  <div class="sheet land">
+    <div style="display:flex;align-items:flex-start;gap:3mm">
+      <table class="frm" style="width:88mm">
+        <colgroup><col style="width:34%"><col style="width:22%"><col style="width:24%"><col style="width:20%"></colgroup>
+        <tr><th>O F I C I N A</th><th>NUMERO</th><th>FECHA</th><th>HORA</th></tr>
+        <tr>
+          <td><input name="pe.inv.oficina"></td>
+          <td><input name="pe.inv.numero"></td>
+          <td><input class="mid fecha" name="pe.inv.fecha" placeholder="dd/mm/aaaa"></td>
+          <td><input class="mid hora" name="pe.inv.hora" placeholder="hh:mm"></td>
+        </tr>
+      </table>
+      <div style="flex:1">
+        <div class="h1b">INVENTARIO: DECLARACIÓN DE BIENES DEL CAUSANTE Y SU VALORACIÓN.</div>
+        <div class="it" style="font-size:7pt">( La presente declaración se formula de acuerdo a las reglas señaladas en la Ley 16.271/65, Art. 4 Ley 19.903/03 )</div>
+      </div>
+      <div style="width:62mm">
+        <div style="display:flex;align-items:center;gap:1mm;font-size:6.4pt;font-weight:700">
+          <span>INVENTARIO CONSTA DE</span>
+          <span style="border-bottom:.5pt solid #000;width:12mm;text-align:center">
+            <input style="border:none;background:transparent;width:12mm;text-align:center;font:inherit;font-size:8pt" name="pe.inv.hojas">
+          </span>
+          <span>HOJAS</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:1mm;margin-top:1mm">
+          <span style="font-size:6.4pt;font-weight:700">ACEPTA CON BENEFICIO DE INVENTARIO</span>
+          <span class="sq"><input maxlength="1" name="pe.inv.beneficio"></span>
+          <span class="leg">1 : Sí<br>2 : No</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:1mm;margin-top:1mm">
+          <span style="font-size:6.4pt;font-weight:700">Presunción 20%</span>
+          <span class="sq"><input maxlength="1" name="pe.inv.presuncion"></span>
+          <span class="leg">1 : Sí<br>2 : No</span>
+          <span class="aux no-print">20 % del Total 1 = <b id="aux20">0</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="declara" style="margin:1.4mm 0">DECLARO BAJO JURAMENTO QUE LOS DATOS CONTENIDOS EN ESTE FORMULARIO SON LA EXPRESIÓN FIEL A LA VERDAD</div>
+
+    <div style="display:flex;gap:3mm">
+      <!-- ---------- columna izquierda ---------- -->
+      <div style="width:139mm">
+        <div class="sec-t">1.- ACTIVOS</div>
+        <div style="font-size:6pt;font-weight:700">A 1  Bienes Raíces : Tipo de Bien . <b>A</b> : Agrícola - <b>N</b> : No Agrícola - <b>P/S</b> : <b>P</b> : Bien Propio - <b>S</b> : Bien Social</div>
+        <table class="frm" data-id="pe_br" data-rows="4"
+               data-keys="tipob,rol,comuna,fadq,fojas,numero,anio,conservador,ps,val,exe">
+          <colgroup>
+            <col style="width:4%"><col style="width:6%"><col style="width:10%"><col style="width:11%"><col style="width:9%">
+            <col style="width:6%"><col style="width:6.5%"><col style="width:5%"><col style="width:12%">
+            <col style="width:4.5%"><col style="width:13%"><col style="width:13%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th rowspan="2">N°</th><th rowspan="2">Tipo<br>Bien</th><th rowspan="2">ROL  SII</th><th rowspan="2">Comuna</th>
+              <th rowspan="2">Fecha<br>Adquisición</th>
+              <th colspan="4">Inscripción en el Conservador de Bienes Raíces</th>
+              <th rowspan="2">P/S</th><th rowspan="2">Valoración $</th><th rowspan="2">Exención $</th>
+            </tr>
+            <tr><th>Fojas</th><th>Número</th><th>Año</th><th>Conservador</th></tr>
+          </thead>
+          <tfoot>
+            <tr>
+              <td class="tl" colspan="5">TOTAL 1</td>
+              <td class="tl" colspan="5">TOTAL BIENES RAÍCES</td>
+              <td class="tv" data-tot="T1"></td><td class="tv" data-tot="EX1"></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="sec-t">B 1  Bienes Muebles VEHÍCULOS<span style="font-weight:400;font-size:5.6pt">: Código SII: presente en permiso de circulación. Tipo: auto, Jeep, etc.,  N° Identificación: N° Chasis o motor o serie o VIN.</span></div>
+        <table class="frm" data-id="pe_veh" data-rows="4"
+               data-keys="ppu,codsii,tipo,marca,modelo,anio,nident,ps,val,exe">
+          <colgroup>
+            <col style="width:4%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:10%">
+            <col style="width:11%"><col style="width:6%"><col style="width:14%"><col style="width:4.5%">
+            <col style="width:13%"><col style="width:12%">
+          </colgroup>
+          <thead>
+            <tr><th>N°</th><th>PPU</th><th>Código SII</th><th>Tipo</th><th>Marca</th><th>Modelo</th><th>Año</th>
+                <th>N° Identificación</th><th>P/S</th><th>Valoración $</th><th>Exención $</th></tr>
+          </thead>
+          <tfoot>
+            <tr>
+              <td class="tl" colspan="4">TOTAL 2</td>
+              <td class="tl" colspan="5">TOTAL BIENES MUEBLES  VEHÍCULOS</td>
+              <td class="tv" data-tot="T2"></td><td class="tv" data-tot="EX2"></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="sec-t">C 1  Otros Activos: BIENES INMUEBLES EXCLUIDOS DE AVALÚO FISCAL</div>
+        <table class="frm" data-id="pe_excl" data-rows="4" data-keys="desc,refbr,ps,val,exe">
+          <colgroup><col style="width:4%"><col style="width:46%"><col style="width:11%"><col style="width:5%"><col style="width:17%"><col style="width:17%"></colgroup>
+          <thead>
+            <tr><th>N°</th><th>Descripción del Bien</th><th>Referencia<br>BR</th><th>P/S</th><th>Valoración $</th><th>Exención $</th></tr>
+          </thead>
+          <tfoot>
+            <tr>
+              <td class="tl" colspan="4">TOTAL 4 &nbsp;·&nbsp; TOTAL BIENES INMUEBLES EXCLUIDOS</td>
+              <td class="tv" data-tot="T4"></td><td class="tv" data-tot="EX4"></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="sec-t">C 2  Otros Activos: OTROS BIENES MUEBLES:  (Negocios, Empresas, Derechos, Cuotas, etc.)</div>
+        <table class="frm" data-id="pe_muebles" data-rows="4" data-keys="desc,ps,val">
+          <colgroup><col style="width:4%"><col style="width:65%"><col style="width:5%"><col style="width:26%"></colgroup>
+          <thead><tr><th>N°</th><th>Descripción del Bien</th><th>P/S</th><th>Valoración $</th></tr></thead>
+          <tfoot>
+            <tr><td class="tl" colspan="3">TOTAL 5 &nbsp;·&nbsp; TOTAL  OTROS  BIENES  MUEBLES</td><td class="tv" data-tot="T5"></td></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- ---------- columna derecha ---------- -->
+      <div style="width:139mm">
+        <div class="sec-t">B 2 : Bienes Muebles MENAJE</div>
+        <table class="frm" data-id="pe_menaje" data-rows="11" data-keys="desc,ps,val">
+          <colgroup><col style="width:4%"><col style="width:65%"><col style="width:5%"><col style="width:26%"></colgroup>
+          <thead><tr><th>N°</th><th>Descripción del Bien</th><th>P/S</th><th>Valoración $</th></tr></thead>
+          <tfoot>
+            <tr><td class="tl" colspan="3">TOTAL 3 &nbsp;·&nbsp; TOTAL  MENAJE</td><td class="tv" data-tot="T3"></td></tr>
+          </tfoot>
+        </table>
+
+        <div class="sec-t">C 3  Otros Activos: OTROS BIENES ( acciones, valores, depósitos, bonos)</div>
+        <table class="frm" data-id="pe_otros" data-rows="4" data-keys="desc,institucion,ncert,ps,val,exe">
+          <colgroup><col style="width:4%"><col style="width:32%"><col style="width:17%"><col style="width:11%"><col style="width:5%"><col style="width:16%"><col style="width:15%"></colgroup>
+          <thead>
+            <tr><th>N°</th><th>Descripción del Bien</th><th>Institución</th><th>N°<br>Certificado</th><th>P/S</th><th>Valoración $</th><th>Exención $</th></tr>
+          </thead>
+          <tfoot>
+            <tr>
+              <td class="tl" colspan="5">TOTAL 6 &nbsp;·&nbsp; TOTAL OTROS  BIENES</td>
+              <td class="tv" data-tot="T6"></td><td class="tv" data-tot="EX6"></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="sec-t">2.- PASIVOS : Deudas acreditadas</div>
+        <table class="frm" data-id="pe_pasivos" data-rows="4" data-keys="desc,institucion,ndoc,val,exe">
+          <colgroup><col style="width:4%"><col style="width:34%"><col style="width:17%"><col style="width:14%"><col style="width:16%"><col style="width:15%"></colgroup>
+          <thead>
+            <tr><th>N°</th><th>Descripción de la deuda</th><th>Institución</th><th>N° Docum. o<br>Certificado</th><th>Valoración $</th><th>Exención $</th></tr>
+          </thead>
+          <tfoot>
+            <tr>
+              <td class="tl" colspan="4">TOTAL 7 &nbsp;·&nbsp; TOTAL PASIVOS</td>
+              <td class="tv" data-tot="T7"></td><td class="tv" data-tot="EX7"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="foot-web">www.RegistroCivil.cl  ( Pagina 3 de 4 )</div>
+  </div>
+
+  <!-- ------------------------------- HOJA 4 ------------------------------- -->
+  <div class="sheet land">
+    <div style="display:flex;align-items:flex-start;gap:4mm">
+      <table class="frm" style="width:88mm">
+        <colgroup><col style="width:34%"><col style="width:22%"><col style="width:24%"><col style="width:20%"></colgroup>
+        <tr><th>O F I C I N A</th><th>NUMERO</th><th>FECHA</th><th>HORA</th></tr>
+        <tr>
+          <td><input name="pe.ar.oficina"></td>
+          <td><input name="pe.ar.numero"></td>
+          <td><input class="mid fecha" name="pe.ar.fecha" placeholder="dd/mm/aaaa"></td>
+          <td><input class="mid hora" name="pe.ar.hora" placeholder="hh:mm"></td>
+        </tr>
+      </table>
+      <div style="flex:1" class="h1">SOLICITUD DE POSESIÓN EFECTIVA ANTE EL SERVICIO DE REGISTRO CIVIL E IDENTIFICACIÓN</div>
+    </div>
+
+    <div style="display:flex;gap:4mm;margin-top:4mm">
+
+      <!-- ---------- ARANCEL ---------- -->
+      <div style="width:136mm;border:.5pt solid #000;padding:2mm">
+        <div class="sec-t" style="font-size:8pt">ARANCEL DEL SRCeI</div>
+
+        <div style="display:flex;align-items:center;gap:2mm;margin-top:2mm">
+          <div style="width:56mm;font-size:7.4pt;font-weight:700">TOTAL ACTIVOS<br>
+            <span style="font-weight:400">Total 1 + 2 + 3 + 4 + 5 + 6</span></div>
+          <div style="border:.5pt solid #000;height:7mm;flex:1;display:flex;align-items:center;padding:0 1mm">
+            <span style="font-size:8pt">$</span>
+            <input class="money" style="border:none;background:transparent;flex:1;text-align:right;font:inherit;font-size:9pt" data-tot="ACT" name="pe.ar.activos" readonly>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:2mm;margin-top:1.5mm">
+          <div style="width:56mm;font-size:7.4pt;font-weight:700">− ( TOTAL PASIVOS ) ( Total 7 )</div>
+          <div style="border:.5pt solid #000;height:7mm;flex:1;display:flex;align-items:center;padding:0 1mm">
+            <span style="font-size:8pt">$</span>
+            <input class="money" style="border:none;background:transparent;flex:1;text-align:right;font:inherit;font-size:9pt" data-tot="PAS" name="pe.ar.pasivos" readonly>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:2mm;margin-top:1.5mm;border-top:.5pt solid #000;padding-top:1.5mm">
+          <div style="width:56mm;font-size:7.4pt;font-weight:700">= TOTAL MASA HEREDITARIA</div>
+          <div style="border:.5pt solid #000;height:7mm;flex:1;display:flex;align-items:center;padding:0 1mm">
+            <span style="font-size:8pt">$</span>
+            <input class="money" style="border:none;background:transparent;flex:1;text-align:right;font:inherit;font-size:9pt" data-tot="MASA" name="pe.ar.masa" readonly>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:3mm;margin-top:3mm;align-items:flex-start">
+          <table class="frm" style="width:56mm">
+            <tr><th colspan="2">ARANCELES</th></tr>
+            <tr><td style="font-size:6.4pt;padding:0 1mm">• De  0  a  15 U.T.A.</td><td style="font-size:6.4pt;padding:0 1mm">= EXENTO</td></tr>
+            <tr><td style="font-size:6.4pt;padding:0 1mm">• Más de 15 a 45 U.T.A.</td><td style="font-size:6.4pt;padding:0 1mm">= 1.6 U.T.M.</td></tr>
+            <tr><td style="font-size:6.4pt;padding:0 1mm">• Más de  45 U.T.A.</td><td style="font-size:6.4pt;padding:0 1mm">= 2.5 U.T.M.</td></tr>
+          </table>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:2mm">
+              <div style="width:38mm;font-size:7.4pt;font-weight:700">VALOR ARANCEL SRCeI</div>
+              <div style="border:.5pt solid #000;height:7mm;flex:1;display:flex;align-items:center;padding:0 1mm">
+                <span style="font-size:8pt">$</span>
+                <input class="money" style="border:none;background:transparent;flex:1;text-align:right;font:inherit;font-size:9pt" data-tot="ARANCEL" name="pe.ar.arancel" readonly>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:2mm;margin-top:2mm">
+              <div style="width:38mm;font-size:7.4pt;font-weight:700">VALOR  U. T. M.</div>
+              <div style="border:.5pt solid #000;height:7mm;flex:1;display:flex;align-items:center;padding:0 1mm">
+                <span style="font-size:8pt">$</span>
+                <input class="money" style="border:none;background:transparent;flex:1;text-align:right;font:inherit;font-size:9pt" name="pe.ar.utm">
+              </div>
+            </div>
+            <div class="aux no-print" style="margin-top:2mm">Masa en U.T.A.: <b id="auxUta">0</b> · tramo: <b id="auxTramo">EXENTO</b></div>
+          </div>
+        </div>
+
+        <div style="border:.5pt solid #000;height:26mm;margin-top:4mm;display:flex;align-items:flex-end;justify-content:center;padding-bottom:1mm">
+          <span style="font-size:7.4pt">TIMBRE OFICINA SRCeI</span>
+        </div>
+      </div>
+
+      <!-- ---------- DECLARACIÓN ---------- -->
+      <div style="width:141mm;border:.5pt solid #000;padding:2mm">
+        <div class="sec-t" style="font-size:8pt">DECLARACIÓN EXENTO / AFECTO IMPUESTO A LAS HERENCIAS</div>
+
+        <div style="font-size:7.6pt;margin-top:2mm;line-height:1.45">
+          Declaro que los datos señalados en el inventario de bienes y su valoración, quedado al
+          fallecimiento de don(ña)
+          <input style="border:none;border-bottom:.5pt solid #000;background:transparent;width:74mm;font:inherit;font-size:8pt" name="pe.decl.causante">,
+          son verídicos y cumplen las normas y procedimientos establecidos en la Ley N° 16.271 / 65
+          modificada por la Ley N° 19.903/03, resultando (marcar UNA de las alternativas)
+        </div>
+
+        <div style="margin-top:3mm;display:flex;align-items:center;gap:2mm">
+          <span class="sq" style="width:5mm;height:5mm"><input maxlength="1" name="pe.decl.exentas"></span>
+          <span style="font-size:7.6pt">Exentas todas las asignaciones,</span>
+        </div>
+        <div style="margin-top:2mm;display:flex;align-items:center;gap:2mm">
+          <span class="sq" style="width:5mm;height:5mm"><input maxlength="1" name="pe.decl.algunas"></span>
+          <span style="font-size:7.6pt">Afectas algunas de las asignaciones,</span>
+        </div>
+        <div style="margin-top:2mm;display:flex;align-items:center;gap:2mm">
+          <span class="sq" style="width:5mm;height:5mm"><input maxlength="1" name="pe.decl.todas"></span>
+          <span style="font-size:7.6pt">Afectas todas las asignaciones,</span>
+        </div>
+
+        <div style="font-size:7.6pt;margin-top:3mm">de los herederos indicados en la presente solicitud de Posesión Efectiva de Herencia</div>
+
+        <div class="firma-l" style="margin-top:20mm">Firma Solicitante o Representante</div>
+      </div>
+    </div>
+
+    <div class="foot-web">www.RegistroCivil.cl  ( Pagina 4 de 4 )</div>
+  </div>
+
+</div>
+
+<!-- ==========================================================================
+     DOCUMENTO 2 · FORMULARIO DE MODIFICACIÓN  (3 hojas, A4 vertical)
+     ========================================================================== -->
+<div class="doc" id="doc-mod">
+
+  <!-- ------------------------------- HOJA 1 ------------------------------- -->
+  <div class="sheet port">
+    <div style="display:flex;justify-content:flex-start">
+      <div class="logo" data-logo></div>
+    </div>
+
+    <div class="h1b" style="margin-top:2mm">Formulario de Modificación de Posesiones Efectivas Intestadas ante el Servicio de Registro<br>Civil e Identificación</div>
+
+    <table class="frm" style="margin-top:2mm">
+      <colgroup><col style="width:33.4%"><col style="width:33.3%"><col style="width:33.3%"></colgroup>
+      <tr><th style="font-size:7.4pt">OFICINA</th><th style="font-size:7.4pt">NRO. SOLICITUD DE MOD.</th><th style="font-size:7.4pt">FECHA</th></tr>
+      <tr style="height:5.4mm">
+        <td><input name="mod.of.oficina"></td>
+        <td><input name="mod.of.nsolicitud"></td>
+        <td><input class="mid fecha" name="mod.of.fecha" placeholder="dd/mm/aaaa"></td>
+      </tr>
+    </table>
+
+    <div class="sec-t" style="margin-top:2mm">Datos del Causante</div>
+    <table class="frm">
+      <colgroup><col style="width:33.4%"><col style="width:33.3%"><col style="width:33.3%"></colgroup>
+      <tr><td colspan="3" style="height:5.4mm">
+        <span style="font-size:7.4pt;font-weight:700;padding-left:1mm">Run:</span>
+        <input style="width:60mm" name="mod.cau.run">
+      </td></tr>
+      <tr><th style="font-size:7.4pt">Primer Apellido</th><th style="font-size:7.4pt">Segundo Apellido</th><th style="font-size:7.4pt">Nombres</th></tr>
+      <tr style="height:5.4mm">
+        <td><input name="mod.cau.ap1"></td><td><input name="mod.cau.ap2"></td><td><input name="mod.cau.nombres"></td>
+      </tr>
+    </table>
+
+    <div class="sec-t" style="margin-top:2mm">Datos del Solicitante</div>
+    <table class="frm">
+      <colgroup><col style="width:33.4%"><col style="width:33.3%"><col style="width:33.3%"></colgroup>
+      <tr><td colspan="3" style="height:5.4mm">
+        <span style="font-size:7.4pt;font-weight:700;padding-left:1mm">Run:</span>
+        <input style="width:60mm" name="mod.sol.run">
+      </td></tr>
+      <tr><th style="font-size:7.4pt">Primer Apellido</th><th style="font-size:7.4pt">Segundo Apellido</th><th style="font-size:7.4pt">Nombres</th></tr>
+      <tr style="height:5.4mm">
+        <td><input name="mod.sol.ap1"></td><td><input name="mod.sol.ap2"></td><td><input name="mod.sol.nombres"></td>
+      </tr>
+      <tr style="height:5.4mm">
+        <td><span style="font-size:7.4pt;padding-left:1mm">Domicilio:</span><input style="width:34mm" name="mod.sol.domicilio"></td>
+        <td colspan="2"><span style="font-size:7.4pt;padding-left:1mm">Comuna:</span><input style="width:50mm" name="mod.sol.comuna"></td>
+      </tr>
+      <tr style="height:5.4mm">
+        <td><span style="font-size:7.4pt;padding-left:1mm">Teléfono:</span><input style="width:28mm" name="mod.sol.fono"></td>
+        <td colspan="2"><span style="font-size:7.4pt;padding-left:1mm">Correo electrónico:</span><input style="width:40mm" name="mod.sol.email"></td>
+      </tr>
+    </table>
+
+    <div class="sec-t" style="margin-top:2mm">Datos del Representante</div>
+    <table class="frm">
+      <colgroup><col style="width:33.4%"><col style="width:33.3%"><col style="width:33.3%"></colgroup>
+      <tr><td colspan="3" style="height:5.4mm">
+        <span style="font-size:7.4pt;font-weight:700;padding-left:1mm">Run:</span>
+        <input style="width:60mm" name="mod.rep.run">
+      </td></tr>
+      <tr><th style="font-size:7.4pt">Primer Apellido</th><th style="font-size:7.4pt">Segundo Apellido</th><th style="font-size:7.4pt">Nombres</th></tr>
+      <tr style="height:5.4mm">
+        <td><input name="mod.rep.ap1"></td><td><input name="mod.rep.ap2"></td><td><input name="mod.rep.nombres"></td>
+      </tr>
+      <tr style="height:5.4mm">
+        <td><span style="font-size:7.4pt;padding-left:1mm">Domicilio:</span><input style="width:34mm" name="mod.rep.domicilio"></td>
+        <td colspan="2"><span style="font-size:7.4pt;padding-left:1mm">Comuna:</span><input style="width:50mm" name="mod.rep.comuna"></td>
+      </tr>
+      <tr style="height:5.4mm">
+        <td><span style="font-size:7.4pt;padding-left:1mm">Teléfono:</span><input style="width:28mm" name="mod.rep.fono"></td>
+        <td colspan="2"><span style="font-size:7.4pt;padding-left:1mm">Correo electrónico</span><input style="width:40mm" name="mod.rep.email"></td>
+      </tr>
+      <tr style="height:5.4mm">
+        <td colspan="3" style="font-size:7.4pt;padding-left:1mm" class="nowrapcell">
+          Ajunta: Poder o Mandato <input style="width:16mm" name="mod.adj.poder">
+          Otros <input style="width:14mm" name="mod.adj.otros">
+          Notaría <input style="width:26mm" name="mod.adj.notaria">
+          Fecha <input style="width:8mm" class="mid" maxlength="2" name="mod.adj.f.d">/<input style="width:8mm" class="mid" maxlength="2" name="mod.adj.f.m">/<input style="width:11mm" class="mid" maxlength="4" name="mod.adj.f.a">
+        </td>
+      </tr>
+    </table>
+
+    <div class="h1b" style="margin-top:3mm;font-size:7.6pt">La presente declaración se formula de acuerdo a las reglas señaladas en la Ley 16.271/65 Art.4<br>Ley 19.903/03</div>
+
+    <div class="bullets">
+      <div class="bl"><span class="mk"></span><span>Si necesita “agregar” un bien que no haya considerado en la solicitud principal, debe ingresar los datos correspondientes y al final consignar: <b>Agregar (A)</b></span></div>
+      <div class="bl"><span class="mk"></span><span>Si necesita “corregir” algún bien existente en la solicitud principal, debe señalar en la primera fila los datos erróneos y al final establecer <b>Eliminar (E)</b>, posteriormente en la segunda fila, señalar el bien con los datos correctos y finalizar con la acción <b>Agregar (A)</b>.-</span></div>
+      <div class="bl"><span class="mk"></span><span>Si necesita “eliminar” algún bien que haya declarado en la solicitud principal y este no perteneciese a un bien quedado al fallecimiento del causante, se debe indicar el bien que no corresponde y poner la acción <b>Eliminar (E)</b>.-</span></div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:2mm;margin-top:1mm">
+      <span style="font-size:7.4pt;font-weight:700">Acepta con Beneficio de Inventario:  Si o NO</span>
+      <span style="border:.5pt solid #000;width:14mm;height:7mm;display:inline-block">
+        <input style="border:none;background:transparent;width:100%;height:100%;text-align:center;font:inherit;font-size:8pt" name="mod.beneficio">
+      </span>
+    </div>
+
+    <div class="sec-t">A<span style="font-size:5.6pt">1</span>.-  BIENES RAICES</div>
+    <table class="frm" data-id="mod_br" data-rows="7"
+           data-keys="tipob,rol,comuna,fadq,fojas,numero,anio,conservador,ps,val,accion" data-num="0">
+      <colgroup>
+        <col style="width:6.5%"><col style="width:8.5%"><col style="width:11%"><col style="width:10%">
+        <col style="width:6.5%"><col style="width:7.5%"><col style="width:5.5%"><col style="width:13%">
+        <col style="width:6.5%"><col style="width:11%"><col style="width:13.5%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th rowspan="2" class="vert" style="height:20mm"><span>Agrícola (A) o<br>No Agrícola (NA)</span></th>
+          <th colspan="2">SII</th>
+          <th rowspan="2" class="vert"><span>Fecha<br>Adquisición</span></th>
+          <th colspan="4">INSCRIPCIÓN EN EL CONSERVADOR DE<br>BIENES RAICES</th>
+          <th rowspan="2" class="vert"><span>Propio (P) o<br>Social (S)</span></th>
+          <th rowspan="2">VALOR</th>
+          <th>ACCIÓN</th>
+        </tr>
+        <tr>
+          <th>ROL</th><th>COMUNA</th>
+          <th>FOJAS</th><th>NUMERO</th><th>AÑO</th><th>CONSERVADOR</th>
+          <th style="font-size:5pt">Eliminar<br>(E) o<br>Agregar<br>(A)</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+
+  <!-- ------------------------------- HOJA 2 ------------------------------- -->
+  <div class="sheet port">
+    <div style="display:flex;justify-content:flex-start">
+      <div class="logo" data-logo></div>
+    </div>
+
+    <div class="sec-t" style="margin-top:3mm">B<span style="font-size:5.6pt">1</span>.-  VEHICULOS</div>
+    <table class="frm" data-id="mod_veh" data-rows="5"
+           data-keys="ppu,codsii,tipo,marca,modelo,anio,nident,ps,val,accion" data-num="0">
+      <colgroup>
+        <col style="width:9%"><col style="width:9%"><col style="width:7%"><col style="width:11%"><col style="width:11%">
+        <col style="width:7%"><col style="width:14%"><col style="width:6%"><col style="width:14%"><col style="width:12%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>PPU</th><th>CÓDIGO<br>SII</th><th>TIPO</th><th>MARCA</th><th>MODELO</th><th>AÑO</th>
+          <th style="font-size:4.8pt">N°<br>IDENTIFICACION</th><th>P/S</th><th style="font-size:5pt">VALORACION</th>
+          <th style="font-size:5pt">Eliminar (E)<br>o Agregar<br>(A)</th>
+        </tr>
+      </thead>
+    </table>
+
+    <div class="sec-t" style="margin-top:3mm">B<span style="font-size:5.6pt">2</span>.-  MENAJE</div>
+    <table class="frm" data-id="mod_menaje" data-rows="5" data-keys="desc,ps,val,accion" data-num="0">
+      <colgroup><col style="width:58%"><col style="width:10%"><col style="width:14%"><col style="width:18%"></colgroup>
+      <thead>
+        <tr><th style="font-size:7pt">Descripción Del Bien</th><th>Propio<br>o Social</th><th>Valoración</th>
+            <th>Eliminar (E) o<br>Agregar (A)</th></tr>
+      </thead>
+    </table>
+
+    <div class="sec-t" style="margin-top:3mm">C<span style="font-size:5.6pt">1</span>.-  BIENES INMUEBLES EXCLUIDOS DE AVALUO FISCAL</div>
+    <table class="frm" data-id="mod_excl" data-rows="2" data-keys="desc,refbr,ps,val,accion" data-num="0">
+      <colgroup><col style="width:44%"><col style="width:14%"><col style="width:10%"><col style="width:14%"><col style="width:18%"></colgroup>
+      <thead>
+        <tr><th style="font-size:7pt">Descripción del Bien</th><th>Referencia<br>Bien Raíz</th><th>Propio<br>o Social</th>
+            <th>Valoración</th><th>Eliminar (E) o<br>Agregar (A)</th></tr>
+      </thead>
+    </table>
+
+    <div class="sec-t" style="margin-top:3mm">C<span style="font-size:5.6pt">2</span>.-  OTROS BIENES MUEBLES (Negocios, empresas, derechos, cuotas, etc.)</div>
+    <table class="frm" data-id="mod_muebles" data-rows="6" data-keys="desc,ps,val,accion" data-num="0">
+      <colgroup><col style="width:58%"><col style="width:10%"><col style="width:14%"><col style="width:18%"></colgroup>
+      <thead>
+        <tr><th style="font-size:7pt">Descripción del Bien</th><th>Propio<br>o Social</th><th>Valoración</th>
+            <th>Eliminar (E) o<br>Agregar (A)</th></tr>
+      </thead>
+    </table>
+
+    <div class="sec-t" style="margin-top:3mm">C<span style="font-size:5.6pt">3</span>.-  OTROS BIENES (Acciones, Valores, Depósitos, Bonos)</div>
+    <table class="frm" data-id="mod_otros" data-rows="6" data-keys="desc,institucion,ncert,ps,val,accion" data-num="0">
+      <colgroup><col style="width:32%"><col style="width:14%"><col style="width:12%"><col style="width:10%"><col style="width:14%"><col style="width:18%"></colgroup>
+      <thead>
+        <tr><th style="font-size:7pt">Descripción del Bien</th><th>Institución</th><th>N°<br>Certificado</th>
+            <th>Propio<br>o Social</th><th>Valoración</th><th>Eliminar (E) o<br>Agregar (A)</th></tr>
+      </thead>
+    </table>
+
+    <div class="sec-t" style="margin-top:5mm">C4. -  OTROS ACTIVOS ( Armas de fuego inscritas a nombre del causante)</div>
+    <table class="frm" data-id="mod_armas" data-rows="5" data-keys="desc,ps,val,hurto,accion" data-num="0">
+      <colgroup><col style="width:38%"><col style="width:12%"><col style="width:15%"><col style="width:17%"><col style="width:18%"></colgroup>
+      <thead>
+        <tr><th style="font-size:7pt;text-align:left;padding-left:1mm">Descripción del bien</th>
+            <th style="text-align:left;padding-left:1mm">Propio o<br>social</th>
+            <th style="text-align:left;padding-left:1mm">Valorización<br>$</th>
+            <th style="text-align:left;padding-left:1mm">Hurto,<br>pérdida o<br>extravio</th>
+            <th style="text-align:left;padding-left:1mm">Elimina (E) o<br>Agrega (A)</th></tr>
+      </thead>
+    </table>
+  </div>
+
+  <!-- ------------------------------- HOJA 3 ------------------------------- -->
+  <div class="sheet port">
+    <div class="sec-t">2.-  DEUDAS ACREDITADAS</div>
+    <table class="frm" data-id="mod_deudas" data-rows="3" data-keys="desc,acreedor,ndoc,val,accion" data-num="0">
+      <colgroup><col style="width:40%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:18%"></colgroup>
+      <thead>
+        <tr><th style="font-size:7pt">Descripción de la Deuda</th><th>Acreedor</th><th>N° Docto. o<br>Certificado</th>
+            <th>Valoración</th><th>Eliminar (E) o<br>Agregar (A)</th></tr>
+      </thead>
+    </table>
+
+    <div class="sec-t" style="margin-top:4mm">DECLARACIÓN EXENTO / AFECTO IMPUESTO A LA HERENCIA</div>
+
+    <div style="margin-left:8mm">
+      <div style="display:flex;align-items:center;gap:2mm;margin-top:2mm">
+        <span class="sq" style="width:4.6mm;height:4.6mm"><input maxlength="1" name="mod.decl.exentas"></span>
+        <span style="font-size:7.6pt">EXENTA DE TODAS LAS ASIGNACIONES</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:2mm;margin-top:2mm">
+        <span class="sq" style="width:4.6mm;height:4.6mm"><input maxlength="1" name="mod.decl.algunas"></span>
+        <span style="font-size:7.6pt">AFECTAS ALGUNAS DE LAS ASIGNACIONES</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:2mm;margin-top:2mm">
+        <span class="sq" style="width:4.6mm;height:4.6mm"><input maxlength="1" name="mod.decl.todas"></span>
+        <span style="font-size:7.6pt">AFECTAS TODAS LAS ASIGNACIONES</span>
+      </div>
+    </div>
+
+    <table class="frm" style="margin-top:3mm">
+      <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+      <tr><th style="font-size:7.4pt;font-weight:400">FIRMA FUNCIONARIO REGISTRO CIVIL</th>
+          <th style="font-size:7.4pt;font-weight:400">FIRMA SOLICITANTE O REPRESENTANTE</th></tr>
+      <tr><td class="tall2"></td><td class="tall2"></td></tr>
+    </table>
+
+    <div class="nota-f">NOTA: El Servicio de Registro Civil no será responsable si el contenido del mismo ha sido modificado.-</div>
+  </div>
+
+</div>
+
+
+  </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<style id="pg">@page{size:A4 landscape;margin:0}</style>
+<script>
+/* ============================================================
+   utilidades
+   ============================================================ */
+const $  = (s,c)=>(c||document).querySelector(s);
+const $$ = (s,c)=>Array.from((c||document).querySelectorAll(s));
+const toNum = v => { const n=String(v==null?'':v).replace(/[^\d-]/g,''); return (n===''||n==='-')?0:parseInt(n,10); };
+const fmtNum = n => (isNaN(n)?0:n).toLocaleString('es-CL');
+
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2300); }
+
+/* ---- RUT ---- */
+const limpiaRut = r => String(r||'').replace(/[^0-9kK]/g,'').toUpperCase();
+function dvRut(cuerpo){
+  let s=0,m=2;
+  for(let i=cuerpo.length-1;i>=0;i--){ s+=parseInt(cuerpo[i],10)*m; m=m===7?2:m+1; }
+  const r=11-(s%11);
+  return r===11?'0':r===10?'K':String(r);
+}
+const miles = c => c.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function fmtRutFull(v){
+  const c=limpiaRut(v);
+  if(c.length<2) return c;
+  return miles(c.slice(0,-1))+'-'+c.slice(-1);
+}
+function fmtRutBody(v){
+  const c=String(v||'').replace(/\D/g,'');
+  return c?miles(c):'';
+}
+
+/* ---- máscaras ---- */
+const maskFecha = v => { const d=String(v).replace(/\D/g,'').slice(0,8);
+  return d.length<=2?d:d.length<=4?d.slice(0,2)+'/'+d.slice(2):d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4); };
+const maskHora  = v => { const d=String(v).replace(/\D/g,'').slice(0,4);
+  return d.length<=2?d:d.slice(0,2)+':'+d.slice(2); };
+
+/* ============================================================
+   generación de filas de las tablas del formulario
+   ============================================================ */
+const KEY = {
+  run:      {c:'rut'},
+  run_rep:  {c:'rut'},
+  f_nac:    {c:'fecha mid', ml:10},
+  f_def:    {c:'fecha mid', ml:10},
+  fadq:     {c:'fecha mid', ml:10},
+  val:      {c:'money'},
+  exe:      {c:'money'},
+  ps:       {c:'mid', ml:1},
+  tipob:    {c:'mid', ml:2},
+  accion:   {c:'mid', ml:1},
+  cedente:  {c:'mid', ml:1},
+  hurto:    {c:'mid', ml:2},
+  anio:     {c:'mid', ml:4},
+  fojas:    {c:'mid'},
+  numero:   {c:'mid'},
+  ncert:    {c:'mid'}
+};
+
+function buildTables(){
+  $$('table[data-id]').forEach(t=>{
+    const id    = t.dataset.id;
+    const keys  = t.dataset.keys.split(',');
+    const rows  = +t.dataset.rows;
+    const start = +(t.dataset.start||1);
+    const num   = t.dataset.num !== '0';
+    const tbody = document.createElement('tbody');
+    for(let i=0;i<rows;i++){
+      const r  = start+i;
+      const tr = document.createElement('tr');
+      let html = num ? `<td class="n">${r}</td>` : '';
+      keys.forEach(k=>{
+        const cf = KEY[k] || {};
+        html += `<td><input name="${id}[${r}].${k}" class="${cf.c||''}"`
+              + (cf.ml?` maxlength="${cf.ml}"`:'')
+              + `></td>`;
+      });
+      tr.innerHTML = html;
+      tbody.appendChild(tr);
+    }
+    const tf = t.querySelector('tfoot');
+    if(tf) t.insertBefore(tbody,tf); else t.appendChild(tbody);
+  });
+}
+
+/* ============================================================
+   totales del inventario (hoja 3 y 4 de la Solicitud)
+   ============================================================ */
+const SUMAS = {
+  pe_br:      {val:'T1', exe:'EX1'},
+  pe_veh:     {val:'T2', exe:'EX2'},
+  pe_menaje:  {val:'T3'},
+  pe_excl:    {val:'T4', exe:'EX4'},
+  pe_muebles: {val:'T5'},
+  pe_otros:   {val:'T6', exe:'EX6'},
+  pe_pasivos: {val:'T7', exe:'EX7'}
+};
+
+function setTot(k,v){
+  $$(`[data-tot="${k}"]`).forEach(el=>{
+    if(el.tagName==='INPUT') el.value = v ? fmtNum(v) : '';
+    else el.textContent = v ? fmtNum(v) : '';
+  });
+}
+
+function recalc(){
+  const T={};
+  Object.keys(SUMAS).forEach(id=>{
+    const map=SUMAS[id];
+    Object.keys(map).forEach(k=>{
+      let s=0;
+      $$(`[name^="${id}["][name$=".${k}"]`).forEach(el=>{ s+=toNum(el.value); });
+      T[map[k]]=s;
+      setTot(map[k],s);
+    });
+  });
+
+  const act  = (T.T1||0)+(T.T2||0)+(T.T3||0)+(T.T4||0)+(T.T5||0)+(T.T6||0);
+  const pas  = T.T7||0;
+  const masa = act-pas;
+  setTot('ACT',act); setTot('PAS',pas); setTot('MASA',masa);
+
+  const utm = toNum(($('[name="pe.ar.utm"]')||{}).value);
+  const uta = utm*12;
+  const n   = uta>0 ? masa/uta : 0;
+  let f=0, tramo='EXENTO';
+  if(n>45){ f=2.5; tramo='2,5 U.T.M.'; }
+  else if(n>15){ f=1.6; tramo='1,6 U.T.M.'; }
+  setTot('ARANCEL', Math.round(f*utm));
+
+  $('#auxUta').textContent   = uta>0 ? (Math.round(n*100)/100).toLocaleString('es-CL',{maximumFractionDigits:2}) : '—';
+  $('#auxTramo').textContent = uta>0 ? tramo : 'ingrese valor U.T.M.';
+  $('#aux20').textContent    = fmtNum(Math.round((T.T1||0)*0.2));
+}
+
+/* ============================================================
+   eventos de edición
+   ============================================================ */
+document.addEventListener('input', e=>{
+  const el=e.target;
+  if(el.tagName!=='INPUT' && el.tagName!=='TEXTAREA') return;
+  const cl=el.classList;
+
+  if(cl.contains('fecha')){
+    const end = el.selectionEnd===el.value.length;
+    el.value = maskFecha(el.value);
+    if(end) try{ el.setSelectionRange(el.value.length,el.value.length); }catch(x){}
+  }
+  if(cl.contains('hora')) el.value = maskHora(el.value);
+  if(cl.contains('money')){
+    const len=el.value.length, pos=el.selectionEnd;
+    el.value = el.value.trim()===''?'':fmtNum(toNum(el.value));
+    const d=el.value.length-len;
+    try{ el.setSelectionRange(pos+d,pos+d); }catch(x){}
+  }
+  /* una sola alternativa marcada en las declaraciones */
+  const m=(el.name||'').match(/^(pe|mod)\.decl\.(exentas|algunas|todas)$/);
+  if(m && el.value.trim()!==''){
+    ['exentas','algunas','todas'].forEach(k=>{
+      if(k!==m[2]){ const o=$(`[name="${m[1]}.decl.${k}"]`); if(o) o.value=''; }
+    });
+  }
+  recalc(); autosave();
+});
+
+document.addEventListener('blur', e=>{
+  const el=e.target;
+  if(!el.classList) return;
+  if(el.dataset && el.dataset.bind) return;   /* los campos de captura se formatean en vivo */
+  if(el.classList.contains('rut') && el.value.trim()!=='') el.value = fmtRutFull(el.value);
+  if(el.classList.contains('rutb') && el.value.trim()!==''){
+    el.value = fmtRutBody(el.value);
+    const dv = $(`[name="${el.name.replace(/\.run$/,'.dv')}"]`);
+    const cuerpo = el.value.replace(/\D/g,'');
+    if(dv && cuerpo.length>=7) dv.value = dvRut(cuerpo);
+    autosave();
+  }
+}, true);
+
+/* ============================================================
+   pestañas · zoom · impresión
+   ============================================================ */
+let DOC='pe';
+function showDoc(d){
+  DOC=d;
+  $$('.tab').forEach(b=>b.classList.toggle('active', b.dataset.doc===d));
+  $$('.doc').forEach(p=>p.classList.toggle('active', p.id==='doc-'+d));
+  $('#pg').textContent = `@page{size:A4 ${d==='pe'?'landscape':'portrait'};margin:0}`;
+  autosave();
+}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>showDoc(b.dataset.doc)));
+
+function applyZoom(){ const z=$('#zoom').value; $$('.sheet').forEach(s=>s.style.zoom=z); }
+$('#zoom').addEventListener('change',()=>{ applyZoom(); autosave(); });
+
+$('#btn-pdf').addEventListener('click',()=>{
+  recalc();
+  const ap  = (($('[name="pe.cau.appat"]').value||$('[name="mod.cau.ap1"]').value||'')+'').trim().replace(/\s+/g,'_');
+  const pre = DOC==='pe' ? 'Solicitud_Posesion_Efectiva' : 'Formulario_Modificacion';
+  const old = document.title;
+  document.title = [pre,ap].filter(Boolean).join('_');
+  window.print();
+  setTimeout(()=>{ document.title=old; },800);
+});
+
+/* ============================================================
+   guardar / cargar / limpiar
+   ============================================================ */
+const LS='srcei_formularios_v2';
+
+function collect(){
+  const d={_v:2,doc:DOC,zoom:$('#zoom').value,f:{}};
+  $$('[name]').forEach(el=>{ if(el.value!=='') d.f[el.name]=el.value; });
+  return d;
+}
+function apply(d){
+  if(!d) return;
+  $$('[name]').forEach(el=>{ el.value=''; });
+  Object.entries(d.f||{}).forEach(([n,v])=>{
+    const el=document.querySelector(`[name="${CSS.escape(n)}"]`);
+    if(el) el.value=v;
+  });
+  if(d.zoom){ $('#zoom').value=d.zoom; applyZoom(); }
+  if(d.doc) showDoc(d.doc);
+  recalc();
+}
+let st;
+function autosave(){ clearTimeout(st); st=setTimeout(()=>{
+  try{ localStorage.setItem(LS,JSON.stringify(collect())); }catch(e){} },400); }
+
+$('#btn-save').addEventListener('click',()=>{
+  const ap=(($('[name="pe.cau.appat"]').value||$('[name="mod.cau.ap1"]').value||'datos')+'').trim().replace(/\s+/g,'_');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'}));
+  a.download='posesion_efectiva_'+ap+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1200);
+  toast('Datos exportados en archivo .json');
+});
+$('#btn-load').addEventListener('click',()=>$('#file').click());
+$('#file').addEventListener('change',ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ apply(JSON.parse(r.result)); autosave(); toast('Datos cargados.'); }
+                 catch(e){ toast('El archivo no es un JSON válido.'); } };
+  r.readAsText(f); ev.target.value='';
+});
+$('#btn-clear').addEventListener('click',()=>{
+  if(!confirm('¿Borrar todos los datos escritos en este formulario?')) return;
+  $$(`#doc-${DOC} [name]`).forEach(el=>{ el.value=''; });
+  recalc(); autosave(); toast('Formulario limpiado.');
+});
+
+/* ============================================================
+   arranque
+   ============================================================ */
+buildTables();
+['pe.cau.run','pe.sol.run','pe.rep.run'].forEach(n=>{ const el=$(`[name="${n}"]`); if(el) el.classList.add('rutb'); });
+['mod.cau.run','mod.sol.run','mod.rep.run'].forEach(n=>{ const el=$(`[name="${n}"]`); if(el) el.classList.add('rut'); });
+applyZoom();
+try{ const raw=localStorage.getItem(LS); if(raw){ apply(JSON.parse(raw)); toast('Se restauró lo escrito anteriormente.'); } }catch(e){}
+recalc();
+</script>
+
+<script>
+/* ==================================================================
+   REGIONES Y COMUNAS DE CHILE
+   ================================================================== */
+const REGIONES = [
+ ['ARICA Y PARINACOTA',['Arica','Camarones','Putre','General Lagos']],
+ ['TARAPACÁ',['Iquique','Alto Hospicio','Pozo Almonte','Camiña','Colchane','Huara','Pica']],
+ ['ANTOFAGASTA',['Antofagasta','Mejillones','Sierra Gorda','Taltal','Calama','Ollagüe','San Pedro de Atacama','Tocopilla','María Elena']],
+ ['ATACAMA',['Copiapó','Caldera','Tierra Amarilla','Chañaral','Diego de Almagro','Vallenar','Alto del Carmen','Freirina','Huasco']],
+ ['COQUIMBO',['La Serena','Coquimbo','Andacollo','La Higuera','Paihuano','Vicuña','Illapel','Canela','Los Vilos','Salamanca','Ovalle','Combarbalá','Monte Patria','Punitaqui','Río Hurtado']],
+ ['VALPARAÍSO',['Valparaíso','Casablanca','Concón','Juan Fernández','Puchuncaví','Quintero','Viña del Mar','Isla de Pascua','Los Andes','Calle Larga','Rinconada','San Esteban','La Ligua','Cabildo','Papudo','Petorca','Zapallar','Quillota','La Calera','Hijuelas','La Cruz','Nogales','San Antonio','Algarrobo','Cartagena','El Quisco','El Tabo','Santo Domingo','San Felipe','Catemu','Llaillay','Panquehue','Putaendo','Santa María','Quilpué','Limache','Olmué','Villa Alemana']],
+ ['METROPOLITANA DE SANTIAGO',['Santiago','Cerrillos','Cerro Navia','Conchalí','El Bosque','Estación Central','Huechuraba','Independencia','La Cisterna','La Florida','La Granja','La Pintana','La Reina','Las Condes','Lo Barnechea','Lo Espejo','Lo Prado','Macul','Maipú','Ñuñoa','Pedro Aguirre Cerda','Peñalolén','Providencia','Pudahuel','Quilicura','Quinta Normal','Recoleta','Renca','San Joaquín','San Miguel','San Ramón','Vitacura','Puente Alto','Pirque','San José de Maipo','Colina','Lampa','Tiltil','San Bernardo','Buin','Calera de Tango','Paine','Melipilla','Alhué','Curacaví','María Pinto','San Pedro','Talagante','El Monte','Isla de Maipo','Padre Hurtado','Peñaflor']],
+ ["DEL LIBERTADOR GRAL. BERNARDO O'HIGGINS",['Rancagua','Codegua','Coinco','Coltauco','Doñihue','Graneros','Las Cabras','Machalí','Malloa','Mostazal','Olivar','Peumo','Pichidegua','Quinta de Tilcoco','Rengo','Requínoa','San Vicente','Pichilemu','La Estrella','Litueche','Marchihue','Navidad','Paredones','San Fernando','Chépica','Chimbarongo','Lolol','Nancagua','Palmilla','Peralillo','Placilla','Pumanque','Santa Cruz']],
+ ['DEL MAULE',['Talca','Constitución','Curepto','Empedrado','Maule','Pelarco','Pencahue','Río Claro','San Clemente','San Rafael','Curicó','Hualañé','Licantén','Molina','Rauco','Romeral','Sagrada Familia','Teno','Vichuquén','Linares','Colbún','Longaví','Parral','Retiro','San Javier','Villa Alegre','Yerbas Buenas','Cauquenes','Chanco','Pelluhue']],
+ ['ÑUBLE',['Chillán','Bulnes','Chillán Viejo','El Carmen','Pemuco','Pinto','Quillón','San Ignacio','Yungay','Quirihue','Cobquecura','Coelemu','Ninhue','Portezuelo','Ránquil','Treguaco','San Carlos','Coihueco','Ñiquén','San Fabián','San Nicolás']],
+ ['DEL BIOBÍO',['Concepción','Coronel','Chiguayante','Florida','Hualqui','Lota','Penco','San Pedro de la Paz','Santa Juana','Talcahuano','Tomé','Hualpén','Lebu','Arauco','Cañete','Contulmo','Curanilahue','Los Álamos','Tirúa','Los Ángeles','Antuco','Cabrero','Laja','Mulchén','Nacimiento','Negrete','Quilaco','Quilleco','San Rosendo','Santa Bárbara','Tucapel','Yumbel','Alto Biobío']],
+ ['DE LA ARAUCANÍA',['Temuco','Carahue','Cunco','Curarrehue','Freire','Galvarino','Gorbea','Lautaro','Loncoche','Melipeuco','Nueva Imperial','Padre Las Casas','Perquenco','Pitrufquén','Pucón','Saavedra','Teodoro Schmidt','Toltén','Vilcún','Villarrica','Cholchol','Angol','Collipulli','Curacautín','Ercilla','Lonquimay','Los Sauces','Lumaco','Purén','Renaico','Traiguén','Victoria']],
+ ['DE LOS RÍOS',['Valdivia','Corral','Lanco','Los Lagos','Máfil','Mariquina','Paillaco','Panguipulli','La Unión','Futrono','Lago Ranco','Río Bueno']],
+ ['DE LOS LAGOS',['Puerto Montt','Calbuco','Cochamó','Fresia','Frutillar','Los Muermos','Llanquihue','Maullín','Puerto Varas','Castro','Ancud','Chonchi','Curaco de Vélez','Dalcahue','Puqueldón','Queilén','Quellón','Quemchi','Quinchao','Osorno','Puerto Octay','Purranque','Puyehue','Río Negro','San Juan de la Costa','San Pablo','Chaitén','Futaleufú','Hualaihué','Palena']],
+ ['DE AYSÉN DEL GRAL. CARLOS IBÁÑEZ DEL CAMPO',['Coyhaique','Lago Verde','Aysén','Cisnes','Guaitecas','Cochrane',"O'Higgins",'Tortel','Chile Chico','Río Ibáñez']],
+ ['DE MAGALLANES Y DE LA ANTÁRTICA CHILENA',['Punta Arenas','Laguna Blanca','Río Verde','San Gregorio','Cabo de Hornos','Antártica','Porvenir','Primavera','Timaukel','Natales','Torres del Paine']]
+];
+const REGION_DEF = 'DEL MAULE';
+const comunasDe = r => (REGIONES.find(x=>x[0]===r)||[null,[]])[1];
+
+/* ==================================================================
+   LOGOTIPO  (réplica vectorial + posibilidad de cargar el original)
+   ================================================================== */
+const LOGO_SVG = `
+<svg viewBox="0 0 300 272" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+  <rect x="0" y="0" width="132" height="272" fill="#0f5ba8"/>
+  <rect x="132" y="0" width="168" height="272" fill="#e4002b"/>
+  <!-- escudo simplificado -->
+  <g transform="translate(66,74)">
+    <ellipse cx="0" cy="0" rx="46" ry="52" fill="none" stroke="#fff" stroke-width="2.5"/>
+    <path d="M-22,-26 h44 v26 c0,17 -13,28 -22,33 c-9,-5 -22,-16 -22,-33 Z" fill="#fff"/>
+    <path d="M-22,-26 h44 v-9 h-44 Z" fill="#fff"/>
+    <path d="M0,-16 l4.2,9 9.4,1.2 -6.9,6.9 1.7,9.6 -8.4,-4.7 -8.4,4.7 1.7,-9.6 -6.9,-6.9 9.4,-1.2 Z" fill="#0f5ba8"/>
+    <path d="M-12,-40 c4,-9 20,-9 24,0" fill="none" stroke="#fff" stroke-width="2.5"/>
+    <path d="M-34,4 c-10,10 -8,24 2,30" fill="none" stroke="#fff" stroke-width="2.5"/>
+    <path d="M34,4 c10,10 8,24 -2,30" fill="none" stroke="#fff" stroke-width="2.5"/>
+  </g>
+  <g fill="#fff" font-family="Arial,Helvetica,sans-serif" font-weight="bold" lengthAdjust="spacingAndGlyphs">
+    <text x="150" y="56"  font-size="26" textLength="104">Servicio de</text>
+    <text x="150" y="88"  font-size="26" textLength="140">Registro Civil e</text>
+    <text x="150" y="120" font-size="26" textLength="132">Identificación</text>
+    <text x="150" y="146" font-size="13" textLength="112">Ministerio de Justicia</text>
+    <text x="150" y="164" font-size="13" textLength="120">y Derechos Humanos</text>
+    <text x="290" y="256" font-size="16" textLength="128" text-anchor="end">Gobierno de Chile</text>
+  </g>
+</svg>`;
+/* logotipo oficial del SRCeI incrustado (logo-registro-civil.jpg, 300x272) */
+const LOGO_DEF = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlQCVAAD/2wBDAAYEBAQFBAYFBQYJBgUGCQsIBgYICwwKCgsKCgwQDAwMDAwMEAwODxAPDgwTExQUExMcGxsbHCAgICAgICAgICD/2wBDAQcHBw0MDRgQEBgaFREVGiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICD/wAARCAEQASwDAREAAhEBAxEB/8QAHAABAAMAAwEBAAAAAAAAAAAAAAQFBgEDBwII/8QAShAAAAYBAgMFBgQFAQQFDQAAAAECAwQFEQYSEyExBxQiQVEVMjRhcsEWI3GBM0JSkaEkdIKxsxcmQ2LCJTU2N0RTY5KipNLT4f/EABwBAQABBQEBAAAAAAAAAAAAAAAEAQIDBQYHCP/EAD4RAAIBAgMEBgcIAgMAAgMAAAABAgMRBBIhBTFBURMiNGFxsQYHFDJyc4EjM0KRocHR8BXhUmLxJDVDY9L/2gAMAwEAAhEDEQA/AMKPQDzsAAAAAAAAAAAAAAAAAAAAAAALum+EV9f2IcH6T9oXwLzZ7V6uuwS+a/KJPHOHfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGVHr58rgAAAAAAABdUGjNUagQ65UV7kplj+K94UNpPGcb1mlOceQj1sTTp+87EijhKlX3Vc1ELsN1pLpis0LiIyjiJjOOKSvaZZ940cP/wCrAiS2rSUsupMjsiq45tDASGHo77kd9BtvsqNt1tXVKkngyP8AQxsk7q5rJRadmfAqUAAAAAAAAC7pvhFfX9iHB+k/aF8C82e1errsEvmvyiTxzh3xxvT6kBWxyBQAAAAAAAAAA5wYA4AAAABzg/MAcAAAAAAAAAAAAAMqPXz5XAAAAAOAB6pS9jzX4eiWlomVJkzme9NQoSiStLRllPLhPmpZp589qeeMjT1dpddxjZJaXf8A6v3N1S2YsilK7bV9P/H+x7T2d1FZX6LgQoJ8aCpCloccTtW4l5Rry6nyX4tqi9SGixlSUqrb3m/wdOMaSS3GjdQnu60bEqRtNPDPkkyx0P5CKt5Ke48w1L2J0NgqXdNmp60kb33mjcUmOtxRmtRpJHiL0SW7A21Dak42j+H9TUV9lwlef4v0PGNe6PPTj8FSUrQxPaU4ltfPapte0yIzweD5GWeY3uExPSX7jQYzC9FbvM2qJKTGTKNlZRlqNCH9p7DUnqW7pksiVmV7cSJkdr8DqFxaAAAAAXdN8Ir6/sQ4P0n7QvgXmz2r1ddgl81+US8pI8OTdQI85fDhPSGkSV5xhtSyJXPy5eY5+CV1c7fFTlGlJw1kou3iev6yubnSsgmK7S8R7TbbaMPk2ai6eIl7Pc/3iE+rNw3RWU4vZuGpYtXnWkq191/7f6HmtLp2w1hdzVwkMQY5GqTIWfhjx21GZkksf4EOFN1HpodRicZDBUo5rye5c5M7dRaFkVNOi7h2Ee3qVL4a5MX+RfTxFlXLPLqK1KOVXvdFuD2qq1XopRlTqcmWErssmQYSplhbworBx+8R954W6e01G2lKjSeSLH9xe8NZXbRGht6M5ZYQnJ5rPu7yp1Toqw08ivcdfbltWaTVGcZJRF/LgvF6kshjqUXG3eTMBtOGJzJJxcN9zR02hrih1vBiNWcArcmFSmEPE4bZ7st8PBbTNWNx8vQZoUXGe9XNZidqU8RhJScJ9Hezta/O/kVbukdQai11bQCUx3tt1Tk+UncmOjOOZEeVc/Ihj6KUptEuO0aOGwkJ65WuquJGvNFQa+O26zqKvnNrfRGe4SvE2azwazIjX4U4yZik6KXFMy4Xac6js6U46X1493iXPaJV6lUrTkGU5EmqdbNms7ilad5flpLcazMjzywZDJXjLRbyDsavQ+1nHNGzvLN9T4V2Rz964TdxBdvG2uMupJRk5j6j/wDxFPZXuur8i5ekMPedOapXtm4GEcbcbcU24k0OIM0rQfUlJPBkf6GIx0Cd1dbjW13ZvJk0jFrZWsSmYm/Aplng3M9D6lgj6+fIZ44fS7aRp622oxqunCEqjjvy8DQ9rtZLnal0/XQ2yclyIvCbQk+Rq3+voXXPoMuKjeSS5Gt9Hq8adCrOWkVK5UyeyaeluW1Dtoc61go4kqrZM+KkuuC+f6kQseFfBptEuHpBDRyhONOT0k9xhRFOgAAAAAAAAAAMqPXz5XAAAD0/sW01RzpqrCxeSiRENT0donW1LW22WFkUfm5553Y/T56jadecVaO5/wB3m52VQhJ5pb1/dx8donZtGjd4vakiraw0Ld9nzNrRlsMkmlgyW7vNXUkngxXB41vqS1lzX7lMbgUuvHqrk/2LfTXbRRfhyuqtQsSmpVXwiZmwySrelgy29VI2qNKdp9eWfUYa+zJ53KFrS4Mz0NqQyKM73jxRvdC6/r9WRZ7VOjuE2G4o4UZ5RZU2rmSlERK5KVnd1wY1uLwbotZtU95ssJjI1k8ujW4k0uq7+w1I1AkMNx47TjzU5vJ7jc4W5vbuLO3kZmX/ABFtXDwjC638C+liJyqWf1IkDtQjMWdlSxaaZOjVTxsNTIfCWz9ClLW2lJpM9pc/IXzwDcVJyScuDLIY9KTiotqPI8n1XrCv1hrdJasU/T0tbxGmoraN7yVEotyXMZwpRlzMumP3G5w+GdGl9n1pM0uIxMa9b7Tqxiew31ezTaUsDYrYfsGuhuuQ4580qJJZIlbt+d27cSvXlg85Gkozz1Fq87ZvK0MlN6LKkeFxezaTK0vHuI8o1ypKN7THDwypXiwwTu7PGMkGZFtwZ+HOR0EsclUytaL+38DnVgL08yer/tvExYnmuOQAAF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflEt6+C7Pnx4LRpJyU4lpBrPCSNZ4yo/QhzyV3Y7qtVVODm90Vc9g0RS9qFLdNQrFwndPNkonlOupdQSCSe3hZ/MTzxyPkNhRhVi7P3TitqYnAV6TlDStwsrfnwOrRsqjft9bVNW2w8mao1wIij2MvpJCkuIIy/k3n5eRilJq8ki/aVOrGnh6lS6y+8+K10+tv1KXUb2p4GhbOA5pWPSVDy0cZSHtyuIa04UlOVZ9wiyMVTMoNZbInYONCpi4TVaVWou7gfHbKnnpvJf+wn/4AxfDwLvRv/8AN8f8mh0tBLVujNNb/G9RWCEyM/8Au2M8v3QaBmprPCPczW46r7Hiq3KrDTxf+7lBX2/tftsblpPc0Ulxhg//AIbLK0F/fBmMMZZqxsa2H6HZWXjlTf1aZoNPOtPav17TJcJqwsM90MzxnDaknj9DWRjND35rizW4yLWGw1XfCG/81/B5hb6H1RT1i51nAOLGbUTJrUpB+JXTBJMzxy6iDKjKKu0dZh9qYetUyQlme/iem386LAu+zuVLMkR0Mmla1ciTvabQSj/Q1EJs3ZwOVwlKVSliox33/dnZD0nesdrsm9da21H5j/fjUnYaVMbNvXOSP/BCqpS6XNwLam0KUtmqin9porfW55PqqXHnaitpcU8x5Ep5bKvVJqPB/v1ECo7yZ1+ApunQhGW9RR6JraitNVaa0tMoGO+stx+A42hSS4a1JQXPcZYwaDI/QTK0HOMcpzWzMVTwletGs8rcr+O/+S51HPiVvaZpN6YpKGe5uMm4Z+FKnMoSeemMnjIyVHapG/IhYKlKrgK6jvzJ/lqHmdU1eqp8up0hEUt1Th+1uOaeK2s95mvJ8jPHMsdQ6ylpFeIjLD1cPGNSvLS3VtuZ4k4viOrcxt3qNW303HnH7DWndpWVj5FCoAAAAAAAAZUevnyuAAAHdCmSYMxibFXw5MZxLzLhfyrQeSP+5C2UVJWe5l0JuLut6P0r7PPtK0pAtnEstokNbXIMyMSiS4R7XFx5BbXm8mWUqIzL5Dlc/stRx/VPzW467J7VTUufBrye8wRdltbQRm4lrATeWs150zcRLVEjwYbJknivOkRkSlGouRl15FkbH2+VR3i8sV3Xbfca7/Hxpq0lmk++yS7yxpqDTmn7KFeafnLrpza+DIhvSGZbUhszLiITt/PLJFyy2RkfUiGKpWnUi4TV1zs1b9v1MlKlTptTg7PxTv8Av+hobnVJvMy3G1ex5L5cP2kbSS2bsJUsllxTJWzJEpW3yyYjU6FrfiXIk1MRe/4XzNBR6h0tURodPVNoTHSWEpJ5lbijV5+BS+ItZ5M8nlXlk+QjVaNSbcpfuSqVenC0Y/sYDRHZVYL1hZ22oIzFlBWp1cV3O9K3XnNxPEhaditpZylXQxssVtBdEowbizW4XZ76VymlJHour9Lx5GkJlTHYckJdZNmLH3qJttZ/w1mlHkhWD6GNXhq7VRSfM2eJw6dJxXIrKrRkqj0BY1shHGeRHSuMUHdxjWyylZJTkve7wSlF9QzVMSqlZSXPj/eRip4Z06Li+XD+8z85asilHv5W1vhIfNMlLWMbOOknTRjy2Go0/sOnw8rwX93HK4qNpvvKkZyOABd03wivr+xDg/SftC+BebPavV12CXzX5RLJlh2Q83HZQbjzyiQ22nqpSjwRF+pjnbHeykoq70SNI9pztKTCUy9DtDhpLxM7nFIx9BKP/gMzp1LcTVxxmBzXUqeb6eZmkLcacJaFKbdbPwqSZpUky/TBkYwm0aTXNHfLsrKbjvkt+Tt90nnFuY/+YzFXJveWU6MIe7FLwVjqdkSHtvGdW7sLCOIpSsF6FnOBS5dGCW5JEylj3s2WUCnN9Ul3KiYYcNvdtLJn7yS5ELoJvRGHEzpQjnq2suLVyM6iZBmONL3x5cdakOYPC0LSe1RZT5i3cZYuNSN98WdfHf43H4q+OR7uNuPfn13dchcuyK1racjulWdjN297lvSiT7vGcW4RfpuMxVybLKdCEPdio+CsdTsiQ8SSedW6SCwglqNRJL0LOcCly6MEtySO5VpaKi90VNkKidO7m6s28emzOBXMyzoKebNlWbnZXIotMpY1CNRSVOQKfvbnFLLsaKbmDL1WlPL+4vjmeiuRsQ6MevVyq3F2Pu3otTwWkuW8KWyyktqHH0rNCS/pJXMi/QVlCS33LcPiqFR2pyi33Hbas6trYcZmyclsQ5aN8VpbyjbWgsdEkoyx4i6issy3llCWGqybhlco79NfIphiJxPg0dvPhypsOKp6LBLdLdTtw2WN2TyZH0LyF6g3ryI9XFU6clGTtKW7vD9HbsVTFs9FUitkq2MST27VK58i55/lPyBwdr8BHFU5VHTT663ogCwkAAAAAGVHr58rgAcAD2vss7EDkpZu9VNGlg8LiVSuRqLqSn/QvRH9/QaHH7Vt1Kf5/wAHQ7P2Tfr1Py/k9vmS4VXAVIfwxCjIytSUntbbSXXCS5JSX9hoIxcnbizoJSUFfgjzZiZpbVOuZEmis23JJxyZmx2nHdsmN/XtWhCSWyrCkqbX5c+o2jjUpUrTWl9O5/77zVqVOrVeR68e9f67iNDU/Kc7uyviySLxtIUvd+u3GcC+WmvAxxu9OJ91ceyk0bc9TTrbiZMxmQhW9Jtky+pKd/Lw+H1wKTcVO3cvIrCMnC/e/M6oEuK9ZIU7KSmJFbOSt5Sz4ZOcZthtSt2E4bU7v58spIVnFqO7V/xcpCSct+i/mx6Dp7UdBYy5NdTzGZTcBtvcTKt20zUtB7j9co+41tajOKzSVrmzo1oSeWLvYvDMi6ngRyQdcnvBRnTjEk5GxXBJfJO/Hh3GWeWeorG19dxSV7abz8mdpFXKrbtiJLeKRKaj8N98iwS1oedI1DssFNSjdaK/7I4rHwcZWert+5lBNIIAF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflE0Wlv/Seo/22P/zUjQU/eXidpj/uJ/A/I9nsoWvldpTEmE683ptPCORudTwDQSfzC4ZnnJ/p1GxkqnSae6cPRq4P2FqSXT62017tTLWGmtO6g1Xqa+ekKa09WGnvCopEa3nybLibD5l1LqXUxglTjKUpfhRtqONrYfD0aKV6091+CvpcotSaSoT0szqfTa5Pc+N3eVEmY4iFGe0jyXzx69RiqUo5c0TYYLaFb2h0K+XNa6cdxc/gfQNVbVmnrp+c/d2CUHxGMJYSpwzIi9cZIyzz+YydDBNRd7sg/wCUxlWnOtSUFShz36HNPpnTTHaQ9RQZVnCeZaNLL7a20uE8STU748H4FNbccgjTj0mVXQxGOrywKrSVOSb1Vna3DTnci02hK2zt9USbF6ZKj00hxPAYwuW+eVHuM8czPHkXMxSFFNyvfQy4nas6VOjGCjF1IrV+6iDTsdn7utKtmMieUJSkpXHlJQau98UiQhZGRlwzL3hZFU8632JGJljFhZuWTNzV/dtq138iy7VYulPxIphjvKLpS4rbrREgopMqSReDBZ3bcC/EqObvIuwJ4joLvL0VpfFc69YaL0Xp9x6sbkzJF7KShVUweOGk1nsSTiiSRHuURhVowjprfgXbO2nisRabUVSj7z489PoSXdCaCrbSDpu1mTXL6chP+oY2kw245kkFgyPqZcuvzwK9DBPK73ZijtXGVacq9OMOijwe92MJqSjkUV3Lqn1b1xlYS4XLehRbkKx5ZSYi1IZXY6DBYpYikqi4nocWe9pPsjiWFVhqzuHi4krBGotxr6Z/pQjBCWpZKV1vZzc6Sxe0pQqawprd+X7sxMjXGo7CEdbb2L0mqdcbVLRhHENCFZMkqwX9j5ZEZ1pNWb0N7DZdCnLPTilUSduRub3SVK/d6VhS7Kxk11q06Uc5DqTW14EKaSjwYSR9DL9BKnSV4q7szQYXaFWNKtKMKanTavZb9XfiUdV2dxpPaFYaekuOoroKVvG8RpJzhYSbWVGRlz3lnkMUaF6jjwRsK+2ZRwUa0bZ5ad1+PkSdN1FNL0hqeTWz7GOcMnzdjpcQTDzZEs2N5EnKsoLxdBdTinCVrmHG4irDE0VONN5ra21T0vblruPrUX/qY03/ALT/APuCp9zEYP8A+0rfD/8AyYzTFC/f3sSpZVwzkKPe712ISW5aseeCLkI9OGZ2N3jsWsPSdR62N0jQGibSVZUlJInJu61Cj40gi7u6tB7VEXIuW7l5fuJPQQd0r3RoHtfFUowq1VDop8FvR5jz6HyMupCEdUABlR6+fK4AHqfZBQaOkS6ezsZsUpzUt9CoEhz8xxw0p7psa6YIyWrPrgafaVaqlKMU7WWvmbvZlGk3GTavd6eR+iJ0pyO2g22uMtatiUbiTzMjPqf6DmYxudPOVj879rXazcW70zTMdkoEGO6pmbtXxFvKaVg07iIiJGS6F1HTbO2fGFqj1b3HL7S2lKd6a0XEq+yCLObs515DNPErG0pURnjk+Zpz8/dx+4zbSksqg/xGHZkWm5rgejzoVHLZ220FMiFDyvwG53gsbSTwVEvJLUpRF4f+A1cZTXuvV/l9TayjF+8tEU9ZFVOfWxqutQ+25l2jaJ151qOvaWIkhG7DhmRkaVqzlRHz6DNOWX7t+Pf3oxQWb7xeG/TuZdOE27OjpNBIYfzXSdpn8PLJJGf5hrL8tZJWX6DBw/X6ozcf0+jLXsv0xp+vfs5dY82uU4+k3FtkSDQhTacxlt5PaRqy4nHLBljoMOPrzkkpbrf1/sZsBQhG7jvv/Ub6dF73EcZJw2lKL8t1PVCy5pUX6GQ10ZWZspxujLdnGrZl+xZpsWjYs4U12PLaIsNIUjwpbbM+asISSj/UTMbh1Ttl91oiYLEOpfN7yZ4X21GX4uP58c//ALp1P/hHQbL+7/LyRzm1fvPz82YEbI1YAF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflE0GnHWmdQ1bzyybablsLccVyJKScIzMz9CIc/T95eJ2uNi3Rmlq3F+R6i5ryva7TpLTk9EjTdjGRHcVxN8dC9nvddpc8pV+ondMuk39VnJrZU3gE1G1aEm92v8AeKIWj7emoZV/pli5aisyl8aluEmhxpO5OCSozyncnl1+YspSUbxv4Mz7Rw9XERpV3TcnHScNzKzW8u7TRqi2Orotyp91sjroiWzygjzv3JLJGRkXIWVm7ayuStmU6XS5oUJU7J9aVzdzJkZpdVBi3LFfanGQiC1bRSemkaspI1L3o2qV0x5iU3uV7Pv3nP06cnnnKm5082uSVo/lbUwenESdPdq//WSY2l9HGXJnLWRIXxWjNKtx4xuz0/YRafVq9Y6HGuOI2d9hF20svBnzWJlyNXX1lS6lh1D/AHxw2e8OETchpSzVu80qSXLy/sEffbUktStbLHDU4VaMqiyLctYu36EnXWo9PL1xRT4rrUlcBTKraZHLwLNDiT5Yzu2kR+voK1qkc6fLeYtlYOt7JUhJNZ75U/A+u0qDSybpOpol5EkE+5ESmC2pKnNqcJUvJKPkRFnoK4hJvNdFNiVasaXQSpyVlLXgRO1G+gO64gWlbIamtRWmF7mVEtO5p5S9uS5ZFuJms6aM2wsJNYSVOacXJvf3pGismNLXurK3WLWoIceDHJpyXFfUSHyUwZqJJJM8/I/8ZGWSjKSndWNZRliKGHnhXSk5O9mt2p57ru+j3uq51lGz3ZZpbYM+RqQ2kkkrH/exkRK080rnSbKwjw+HjCXvcfqavTNtp3UOhy0hdTk1kuI5vgSnMEg/Eak81GRZLcaTIzLl0EinKMoZHoajHYethsX7TSjnjJdZf38yk1Jo/TFNSvrTqNmxtz292ixiI0GWfFuNJuY5epkMVSlGK33ZPwW0a9aqvsnCnxb/AKi17Q9QwVRdIv1ctqRJrWSW4TSyUbbiCaMiVjpzSL6811bcCHsfByzV1Ui1Gb48V1jT6n1Npdmuub6ssGHLa1gMRG4yFpN1J5URmZFzySXOf0jPUqRs5J6tGqwOBxDnTozi1Tpzcr20/un6mQ0FaVkPRmrIsmU0xIlMbYrLiiSpw+CssII+vMxHoSShI3W1qFSeKoSim1F692qJjztVb9kUCE3Zx486oUt56K8ra4vbxPAhPUzUSywLtJUrX1RgjGpR2lKThJxqaJrdw3/kZbQl+xQ6qhWUkjOMjc2+ZczJDidpqx57eowUZ5ZXNvtXCPEYeUI+9w+h6Ra2lscmRPi6/hM06zU5Ga2sreSR80t7cZPB8s9fkJkpPfnVjl6FCnlUJYWbqcd9vE8ZNSlGale8rmr9T6jXHcHAAyo9fPlcADQ6B023qLVEWtdldyawt9x9PvklguIZI/72C5H5CLi6/R03K1yXgqHS1Er2N9rTt179bVRUbTpVdZKblPLcPhuyjb5bOWdqDIz69RrsLsnLF5/ekreBs8Vte8o5Pdi7+JnLzR7GpH5mpNJSWn699apE6DJdQxJhuLPcpKyWZEpBqPwqIxJpYl0rQqLXg+DItbCqrepTenFcUSuz2JqzTkyS5N03YTKKza7vOJhlZq2ke5DrRlyM0n054MW4yVOqtJxU47i/BRqUm7wbhLebMtS6VVJ4PtyO0/zI2pzUiE4lRp24XvbNCTyXrgQegqW91/SzJ3TU7+8vrdEt+RHiJckTJTEBlhRIckSHSQgnFNIUlKDTuNwzSrcWwj5cxjSb0SbuZG7b7KxEj6potxyqtL+pp8dROxoFdGkcMniIibU88tKMJI+eCIXuhPdK0E+La/RFka8N8bza4JP9TN6Fu9VaZ1VJd1VClx6y8Up2cl6OZIW8s/As1qLwJSazzz5EJWLpU6tP7Npyju1IuEq1KVR9Inll3HtsXV2lo2moVuuSzBqJJk3GcM8N7jNWCz0L3TGhlh6jm42vJG/jiKagpboszVamni9qzthXSGJEe+h5WpD6TJEhpSSXtbLO5Tqdh5+RiVPM8PaV7wfLh/oiwyrEXjbrLmeLdrz/ABNbym/5mEJSv6nDU8r/AJo32zl9kv73HPbTf2vh/wCmLE814AF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflEs47JvyGmCPBvLS2Rn0I1nt+451HeTllTfJFrqzTErTVt7MlPIfd4SXd7RGScLMyx4vpF9WnkdiJs/HRxVPpIppXtqNIaac1LclVMyExlm2t3iKTvLwY5YIy9RWlTzuw2jjVhaXSNX1sVkhpUOa60SvHFdUgnC5eJpeNxfuWRjehKhLPFP/kvM2qu1RMl+PYT6CFNuYiSJixM1J5p6GaCI+h8+v6CT7TfVpXNF/gcqcIVZxpS3xMhdXM24s37Ke4S5Mg8qMuSSwWCSkvIiIsCPObk7s3WGw0aMFCHuo6oNfNsZSIcJhUmU5nhstllR4LJ/2IFFvcXVa0acc0naK4n0cB1qy9nScR3kvFHf3Yw2rfsVuxy8PmFtbFOlThnjqrXXeW8vRziNUxtPQJzFg7K2bJbX8It2TPODX7hJyYyOl1sq1IdPaSeHdacXBR4Pf/WWV5oWkrbKJVNaiZesHXyjzUKQSExyNBq3qPd06FjPmL50Una+pFwu1atSEqjpNQSutfe7txnL2rbq7Z+CiU3NSwaSKUz7i8pJXLmrpnHUYZxs7G0wtd1aanZxvwZAIyPoYsJBxlPTP7ADnkQA43Fg8c8ALF3f6cZqYVdKbsmJ5z2+IpljG5nwpVtX4lc/Fj9hlnTypa3uQMJjHWlKLg45Xx4+BLLSVUzWHMn6jgtSFMcaPAZM33lKNO5CF4xsM+h+gr0StdtGH/IVHPLClNq9nJ6Lx7zNcv3GE2oIyPoAGCAACgAGVHr58rllp2hl3tq3XRXGmVqSpxx99Wxptpsty3Fq8iSQxVqqpxzMzUKDqSsjQVUFzRnabXxZshqQmLIaTJejZdQpmQnassEW73HDyWBFqS6eg2tLrj3EqnDoMQk9bPgatnQ9BChFSyah2TOmwZktN1w3k8JRPmiOk92EMpbSnc4tRdORdRDeKm3mUrJNK2nLXx7icsLBLK43bTd9eenh3s0GiOz7TelZpWE1SbeWhKDamKSaGWXNuXOHzUR43FzWRH/kRsVjJ1lZdVEnC4OnRd31mW9td6ylPscYptZUOLSbbdFHbmPIY/kW/INSiSSy57W2jwQw06VJcpS/7O2vcv5ZnqVar5qP/VX073/CIWvrHTsfUdambEN/jRFxGr/gpkORDNOxLziTyThZWe4lp5dUjJhITcHZ8b5d1+4sxc4KauuFs2+3eVc7RNFpSBAtbHUDl7Cgx3IrdNwm3uOl9PNlgsqNpJmeTV1IvMZY4qdZuKjlbd78rc+ZhlhoUkpSlnSW7n4ci8r5TP8A0cwV1hT6eSk97ECmZQ47ucPmlbS9xGkjzlThkfmYjzj9u81pLnL++RIhL7BWvF8o/wB8yzq7m5kETOpYTUlBpI4UteIb5LV4jadj73TSvCc7mzMjIYp0or7t258f1/kywqyf3ivy4fp/Bl73RjFhc1c+dYPWNZDWltyg2qNS2yQpxs2Sz+cZ7vzCMiUZErHoJdLEuMWkrN/i/nl3EOrhlKUW3dL8P8c+8zUVcKgvtPaorqr2NDnsvR7BS2n1oh7ZJsrlJ3bjSa2/dSrp8xKlepCVNvM1u3a6XsRlanONRLKnv36a2uUitL2uupV9qeHLiN75jvAgvu7H3clvQhtPrw+RZ64Ejp44dRptPdv4EV4eWIcqia37uJhCMjLJDYmsOQBd03wivr+xDg/SftC+BebPavV12CXzX5RLis/86Qv9oZ/5hDno7zua/wB3L4X5HqeraKPe9sUKulfCqiocfSXLchriK2/7xlgTqsM1axyWz8U6GzJTj72Z2+tix0rqWDI7Q5NHFpYUONAKQ3GlMo2v/kmSDyZcsK9BdSqLpMtloRsfgpRwSqyqTk5Wum9NSo0Tppl2NqO/TXs2lmzNfYrokk0k0SiXk1K34T/P/jkLKNPfK13cmbTxrUqVHM4QcE5Nb/7odevdPtK0vXXUyujVd43KbYmx4ho4S21rNJHhBmXoYpXh1U7WZdsnFv2iVKM5TpZW05XumW+pJ1Dp3W9dVRtPQFs2vB706pst5cRw2S4afcTjGT5cxkqOMJpWWpDwVKticLKpKrO8L215K+vE66Rivou2GTUQYTJR5jRPNrNPjjnwVKUTP9JLPqQpBKNayL8TKdfZiqTk7xdvi1W/wMtqDUzL+u22lU0AkwrF1hz8r4knHOEan/6jL3i+YwTqdfct5tcJgXHCX6SfWgnv92yvp/dxrFFXU/bDEgQq2KhmZGbItrZJ4SiJ1RrbJOCJSsYM/QSNI1rJGnWetsxzlOV4yfHfu0ZU2N7Fl9qrVY/TQFspmLiPLU0SlPE9s/MczyNadvhP5jHKd6trLeTaOFlDZ7qKpO+XNv3Wvou5kiDpGhmdqF6mRFbKrqWm3kwUJJLRqU2nGUFgsFzPHqKqlF1XyRiq7QrQwFOzfSVG1fjvZjtRa6Yuq96GmigQiWojjSWG9rzaSPOM+ZmXIxHqVsy3I3eD2U6E1LpJy5pvRnoGmId5IXBjzdF1sWkfSSH1r4RP42fxNivFzPy25EumnxirHOY6pSjmccRUlVW7fbwKfTei6FOuNS96Y49XQ/msRFc0nvLeRKI/eJBEZERjHTpRzy5Im43aVb2SjldqlXRv9P1Mte68at4ZNewa6IpDqHmXmW8LJKD3cNXqSuhjBOtmW5G2wuynRlfpZy0s7v8AU2OrtO1No/olqPCYrvbJ75ndG0teE223FFyLyLOMiRVpp5eFzSbPxlSksQ3Jz6Pdd34tEpM3Ti9dK0N+H4JVGOBxSb/P4hNcXdv6/LPXzyLrxz5LKxi6Kv7J7X0s+k379LXtu/qIGltN0sFrXDE6E1ZJpl7o3HLmaW0rcSW4uZbtpbsCynTSzX1sScfjatR4Zwk4dJvt32X/AIfD7lVqnsytLdypiV9hVuYZXEQSC8OxX64NKsGRg7Tpt2s0VhGphMfCmpynCa/F9Ty4QTrAAAAyo9fPlc1Wj9eL09Hdgu1cSwrpallOS6jEhbTiOGttL5c0ljn0EPE4TpHe7TW7l+RNwuN6JWsnF7+f5mgp2ey1ri6jqZdxClUxtSO4GcQ3cqVty0pzktKT97OTwfQRajxHuSUGpcdSZTWH+8i5Jx4aEqH2vqnWkanfjJLTEuR/5RTYud6dc4qyUbjjjhobQlJlnakiSRC2WzcsXK/XS0toXR2nmko26jet9T0ubpdZ6lceQ4+xCcU1I70t5JNOqbM1JaNzKV4kLkLJSOfJKfLBDVRr9Thf++VjbSofacbf3zuZCYntfp7pmJBP27w0R1y3lRMJYddSbWziJ4fEJCVH4kmeE9cCbH2acbvq7+O8hS9phKy627huLGys9e1FFY2nBgrrKlamTipmPFJS2kzQg1kk3EJWaXCM0mrPPpkYoQozmo65pd2hlnOtCDlplj36ltqWw1RR1FI9GZS/Kt5UdlbTjzjZMvOo8KTcyeU56/PmMNCFOpKV90UzNWlUpxjzk1+ZXXsrtUjosWmYsGdLjkwtDEJbkn+I/wATa40tSFpNOSUkzTjbnyGWlHDu2rS79OBiqvEK+5vu14kfTVDrS4hPu6hszrW1JegyopNFEOGpPKO624W3iHuPCcK24PqLq9WlB9RX4878y2hSqzXXduHK3LxJ1q2zp7R9te2UThzu8E9CizDaUjvO/e2ltvknLSt21WTMyyZdcDHT+0qxhF6W1ty/2X1Ps6UpyWt9L8/9GEidqf4kSqr1F31iRZITBelVjraWnUKV4d8aTlpB+LmtCk8hsZYDoutC2muv8o10do9L1Z3Temn8MhqtOzjRlo89QtS7y9hLcajS5im0wkLLKOIgm+bnnjyF/R168evaMHy3lnSUMPLqXlJc9xir66furNyxfYYjOukklNRW+E14E7ckgs8zxkxPpUskbavxNbWrdJLNovArxlMRd03wivr+xDg/SftC+BebPavV12CXzX5RLWI8lmZHfUWUtOocURdcIUSjx/Yc6ju6kbxa5pmyu+0Rp7X0TVFaw4TcZtDSmHsJUtPiJZeE1EWUr5fMSZ1+vmRpMLsdrBvDza1d7r6W8i3h697PK7UrmoYddPVOm7+9blIJDZuc1G2jd4jUoufMXqvTUsyTuQqmycbUodDKcMsd2/W3Mo9N63rIibmruIjkqguXlvLQ2eHWzWrOS5l5Y8+RkMdOsldP3WT8bsuc+jqUpKNWmku5kC9laDTHYa09DmFIS8l12ZLWX8NPVskEZl88iybh+G5JwtPF3brSha1rR58yx1frisu9YVV3HYebjQODxW3CTvPhPG4e3CjLofqL6tZSmnyIuztlzoYadJtXlf8AVWO2V2hQj7SGtVR4zpxEoS0the0nNvDNtRlgzLPPJcxV110mYthseXsLw7azXvfhvuQtV3ejJdzGsqOLKaeOX3uwW/0X4iWZITuVjmRi2rODd1zM2AwuKhScKri1lyxt++hYWPaDVSu0WDqdEd8ocVskLZMkcUzJLhcvFt/nLzF0q6dTMR6OyKkcFKhdZpP6cP4KZzU0NXaB+JCbc7n31MrhcuJtLHLrtz+4x9Iukzd5OWBl7H0GmbJbuLiN2lMQ9fT9QMRVuVtihLUiKvaTm1KElkuZpySk9M9BkWItNy4Mgz2I54ONFtKcNU+HEr7ud2cJiuLoIM4rJbiHGFyVFwWdqyWZEncrJGRYFs3T/De5Jw1LHZvtpQyW1tvehoZ/aHoudcV+pZEGed3DShPdUrQUYsGeVZ5meNx45FnzGWVeDalrc1tLY+KhTlQUodFLjbrFbXdo8eDra2uSireqbfCJEVW0nNpJIiPqaclz5Z6GLI4i02+DJVbYrqYWFK9qlPc+BV6hkdnR1zrWn4c5M51RGh6SotjSSPmkk7lZyXL7iybp26t7kvBwxudOtKGVcuJY33aCxJZ0sutZcbmaeJO83iTsWpKEJwW0zPB7DF8698tvwkbCbHcXWztZa3Lxf8lv/wBIOgSvD1Umtm/iA29vd9yOBv2bN27PXbyzj9sjJ09PNms8xC/xGM6L2fPDob7+PP8AvmUtHr5iNB1SVi045N1CSjQpok7ErWhaee4yPBby6eQxQr6SvvkT8VslylRyNKNHn9P4I1Lq+BA0Hb6edZdVLsFmpp1O3hllKC8WTI/5PQUhVSg48zJidnTqYuFZNZYfnxMmI5uAAAAyo9fPlcADgAcgDsckyXP4jzi84M9ylHzLkR8/QWqKLnNluWt9YFXLrfbUw4TmNzJvLPknoRKM9yS+RGMPstK+bKrmf2yrly5nYpykSCaWyTqyZcPc43uPaoy6Gouhn+oz2RgzMsrPVF9Z19fXzpi3olUnZBbPlsL9S5mZEWCM+hDFChCLbS1lvMtTEzmkm9I7iIxa2jE3vzMx5ubkj7ylxROZL1VnJ9PMXunFq1tCxVZJ3vqSrrVOpLtWbaykTCzuJtxw+GR/JssIL9iFlLDwh7qSL6uJqVPebZXrkyHE7XHVrSZ7jSpRmWSLBHg/PAy2RicmzqFS05AAAABd03wivr+xDg/SftC+BebPavV12CXzX5RJ45w74AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyo9fPlcAAAAAAAAAAAAAAAAAAAAAAALum+EV9f2IcH6T9oXwLzZ7V6uuwS+a/KJptIwI1hqmrgykcWNIkJQ83kyyjqZZLB+Q0FJXkkdltGrKnh5zjo1HQ3xaK0ses0u91/6trrW5iY25eOK64TCU7s7vePPUSuhjn/62Od/yeI9ltf7bpHG+m5K5SWmlYzf4rTDYik1BnMR2eIbvHjodcSlBt9Umle7B7jzyGOVP3rcGT6GPk+gzOV5Qb4WlZa38Cvtuz6TXxLJ32pFffqFNlZR2ic3ModPCV5UkiVyPJkQslQtfXcSMPteNSUFkklUvlbtrbgTrLQjj9rKSTkOth18KPJkOx0yHkGl7JJWTe3imasZVywQvlR14KyI9DaqjTXvTlOckr5Vu793gQo+kahzSU+5O4a40aX3dlWHOEpJZxy2btzvVHljqLFSWW9+JIntGosTGl0bs434X89y4nzP7PbOFAkPrlMrmwmW5M6uSlze005jnxDTw1GnPiIj5A6DS7ytLbEJzSs8sm0paatd29dxZV2ge5asi1EmXXWFgolqXWu8cm8cPcjepKc5NJ7iL5C+NC0raNkWttbPh3UjGcIadZZefj9CtrdBTJ8aI4c6NElWhveyoLu/e+TPveIiNKC5eHd1FkaDf13EqttaNNyWWUowtmatpfz+hVUWnptxZLgtqTH4CHHZbz2djLbPvqVjJ8ugshBydiXisZGjDO9btJJcW9xqJ2iIkuv0xGpnWHnprcx2XakTiG1tsLL8xSVFuLYR4xjqMzo3Ubd+pqaW1JQnWlVTSi4pR0um1u+pm9Qaafp24UgpCJkGwQpcSU2lbeeGratJocJKkmRjDOnl8GbTB41VnJWyyhvWj37tUWNNp2LZaRN5CEptHriPAYkqNWEoeQXIyLljceemRfCnePfcjYnGSp4m34FSlJrwI34Js9tiaXmTOtnt1jhZMt7rrnDSpJmWNuT8xToXr3Oxk/wAnDq6Prwc/olf8y0g9n8H8XxNPzbdtbi1OFKbabebcSbZZ2IN1G1W/nhXTBH8heqCz5WyLV2vP2Z1owfC12mtfB8ORGZ09FRX6lXHdhWSa5CTS9+eTrZGoy3M+FJGrPhVu8yFvR6S3OxlljJOdG6nDPw0s/Hz0Omx0aiqcZYsLeI1ZGbJv1ppeNTaXjL3lpSaeRHlRF5CkqVt7Vy+jtLpU3CEnDW0tNbf3QmWmkY7mqrCudlwqZxhTKG4rSZDzZm4gj8GEmoiyfiNXmYulS6zWiMNDaDWHjNKdRO+ryp6Pj+1jNW9ZJqrSVWysd4iOG24aeaTx5l8jLmMMo2djaYevGrTU47pIhi0zAAABlR6+fK4AAAAAAAAAAAAAAAAAAAAAAAXdN8Ir6/sQ4P0n7QvgXmz2r1ddgl81+UTQactypr2Fam1x+5ucTg527vCZdcHjr6Dn6csrudrjcP01KVO9syNEXaO4WnotT3L86O+2tczic1stSe8Jaxt5c8FnIze0dWxrP8KumdTNo09LcXHLcjytftvO6gV3Pb7ckRJGOL/C7qslbfd8W7HywLXX395lhshpUut91GS3b838HFhrgpitTn3PZ+I0tJL8zPB4X+74s/sEq183/YUdl5Oh633N+G+/kSWtewvxE1dvRJTbsePHYZRFkk3ngZ3E7lBkpDnLJeQu6frXMUtky6F0lKLTlJ6xvv5a6NEROsK9+uuYNhWmtqzme0GCjO8ImXcci6HlJchb0qs01vdzM9nTjOnOE9YRyu6vdEm81+i4gr7w1NRYusoad4cxaYRqTgjc7tj+Yi5p6Cs6+Zcb+OhjwuyOhno4ZE7+51vDN+58fj4vx8nVncTwlJJ7nxPRjg+/t/foHT9fMV/xP/w/Zs31t333HZVa9gxmKpyZWLk2VHxirH0vbG8O9CeRgzPZnlgxWNZK2mqLa+yZyc8s7Qq2zK2unLxKjTupVVVrKmSWe9sWDT0eeyR7DWiRzXtVzweRjp1LO/Mm4zBdLTUYvK4NOL8C5jdokWA9Tpra9bUGnbkx1NuyNzjrUoyNX5iUp2LIyzkhkVe1rLREGexpVFUzyvKo4vRaJx7uKKTUt5GtTj9177sZJXiny1S1Gase7nBJIseXUYqk78/qT8FhZUr5smv/ABjlLI9ZV0OthwqWsVFJiczZSVPvcbiOsERElPItqTwL+lSVkuNyL/jZznKVWea8HBWVrJndba2pZcSyix6p5lu3mNTpylydx70L3LSjCPCRl0PyFZVk76b2WYfZlWEoSc03Ti4rq93HU7He0RsrKhkx4jzjVGpw98x4npLqXeRoN0klySXuivT6ruLY7HeSrFySdW3uq0VbjbzK38T10du+YroLjMe6ZQ2knXt6mlpWa1LM9viyZ9PIWdItbcST7DOXROck3TfBb9LH3qLVFNduHYu1jrd84TPGkpf/ANOZtYI1E1tzlSU468hWpUUtbdYtweBq0FkU06SvpbXXvLdXac05MtZC4L7HtB9iUg4kngukcdtKOE44ScqbVtyZEL/aN/eQ/wDBtRgsyeRNdaN1q73SvvMnqK39s3k204XA745xODndt8JFjOCz09BgqSzO5uMHh+hpRp3vlRXCwkgAABlR6+fK4AAAAAAAAAAAAAAAAAAAAAAAXdN8Ir6/sQ4P0n7QvgXmz2r1ddgl81+UTSaVrINrqGFWznVsR5a+FxWsbiWZHs97Jc1YIaCnFOVmdnj686VGU4JNx11/Ul3WmEVFGxJlLWVjImyY6GOWzgxVcNTn9WTWLp08q77mHDY7pqrjG2RQi798tbfkahy/m1NRouPFZjux57Bd8jusNucXLxIwZqLd0V5GM2dxUe81Kwka1TEOTknF6NNq2h9Sezyl9rXkhfG9nRZ6IkaJFcYaNPEbS6tRrkGSdrZL5JLmYq6Cu+VykNsVejprTPKGZtqT3NpaR523lXK0Zp+urbOdLmPy0RZ/s+H3ThbHDcaS4ytSjzgi3ePAxulFJvvsS6e0q1ScIRio5oZnmvpZ2f8Aok6g7Oqysr5iEynCtICGlcR12PwJK143oaaSfHQac8txcxdOgku9GLCbZnVnHRdHNvcpXjybfuv6Hz7E0zR6wrKdpyZIuos2GT76uEURRrWhSyJOOIWCVyFMkYzS1vdFfaq9fDTqPKqThOy1zcfoSL/SdNcTrWRVOyGrJq6TBlpkcPgmqU9t3NkjmRJM/MxdOkpN235jFhNoVaMYKoouDpZla9+quJX2ujtPpi2TldKktqoprUK0clk2aFJdXwzebJGDLarPhPyFkqUdbcGScPtKtmgpqP2sHKNr8NbO/Mg6303X0jsZMFqUbD27hz3nGXWJCSxhbKmunXmlQtrU1HcSNl42ddPO43X4UmnHxuaqNS1Eh7Qsl+yjQ30xoxlBcbUa5B8XPVPh59PEM6gupqaieJqRWJShKSzS1v7uhU6l0rCdmSLHirbVL1E7WGykk7Etmr3k8uv+BjqU1e//AGsTMFj5KKha+Wgp/U7HdDaZrzku2Mia4w1b+yG0R+ESj3NoUlxRqLy3HnAr0MVvvvsWx2rXqWUFBN0s+t+b0Ou20PQsw71EB+a5Y6feYQ/xSb4b6X1ERE0lHiJRZ8+pikqMdbXvEuw+1KzlTzqChVTta91bmdll2fVbcFmQymdCWU+NCkMzFxnFmiSok7yJg1cNRZ91YrKgrcd5bR2vUc2nkl1JSTjmXu8Nd/ijrn6EpFxrJqpkSjsKmexAkHK4fCcOQ4TZKQSOZbTV5mKSorW29OxdS2rVUoOoo5KkHJWvdWV9bnVb6MoG41wVdKklI088wzZOSSRwnEuq2KcaJHiTsPPIz5ikqUdbfhL8PtOs5U86jasm42vdW4O/Mha201W0nde4IlOMP54di64y7HkJIi8TJte6eeqVC2tTUdxn2XjZ1758qa/Ck04+N/2MsMBtgAAAADKj18+VwAAAAAAAAAAAAAAAAAAAAAAAu6b4RX1/YhwfpP2hfAvNntXq67BL5r8ol7SnCTZsLmSnITTZ8RMllviqQ4jmg9mU5LcXPmOfha+p2+JzZHlSk3wbtpx1LbXmqU6it232snGispZaWpJNmtWdzjpoLJJ3rPoL61TOyHsnAezU2n70nfnbkr9yPqB2g3EKFDipiQHlVydkCU/HJx5kuvhUZ9c/IVVdpcNC2rsinOUpXms/vJSsmRIGr7WL31L6I9mxYO94lx57XGbU8X/aY8OFfoLVVa778zNV2dTllteDgrJxdnbkdEvUljKrpFapLDUKTK76tplsmyS6Sdngx7qcF0FHUbVuBkp4KEZqerko5dXfTvJNnrGws4ZszIsJyUtCG3LTu5d8UlvG3LuevIuZFkVlVb32/cxUNmwpSvFzUf8Ajfq69x3ytfXEpcd96PCVYMLZc9pd3LvKzjqJTe9eefTnguYq67fK5ZDZNKN0nPI79XN1dd9kQz1bd7Z5JcSg7GWifIWlOFE+2velSD/lIleQt6V/m7mb/H0ur/0jlXg9NSVa66uLJhTDrERlDz6JU3gMEjvLrfuqf5nu6dBdKs3yMVDZVOm7pydlZXfup/8AHkQ7rUsy1jRoimI0OFENa2IkNvhNktzmtWMqPJi2dRvwM2GwUaUnK8pSlvcnd6HCtS2qn6l8zb4lIhDcDwciS2rcnf8A1cw6R6dxVYKnaa1tVvm+pPj6/vGSlEpuJI71KOwLvDBOE1KV/wBq0Rn4T/XIuVeXdzI89k0nb3lljl0drx5MjTdZXc1tbb6mjS5OKzVhGP8AUpSSSPr7uE9BR1W/zuZKWzaUHdX0hk38D6PWt/xrN4nG0u262XZa0o57457mzR/TgyDppa95T/GUbQWtqaaX133O+br66lb/AMiHHN2QzNkKYY2G7IYUSkuOHkzM+RZFXXb5FlLZNKHGTtFxV3uT4IiOauu1ps070J9rvtypakpwritK3oNs8+HCiFvSvXvMy2dSWT/9aaXg9NSTaa7urKK7HdaislKcbenuMMkhcpbWNnHPJ7i5dCwLpVmzFQ2VSpyTTk8qajd+7fkRLnU0y0iR4Rx40KDGWt1uLDa4TfEc95ZllXMxbKo3pwM2GwMaUnK8pSel5O7suBUDGTAAAAADKj18+VwAAAAAAAAAAAAAAAAAAAAAAAu6b4RX1/YhwfpP2hfAvNntXq67BL5r8ok8c4d8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZUevnyuAAAAAAAAAAAAAAAAAAAAAAAF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflEnjnDvgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADKj18+VwAAAAAAAAAAAAAAAAAAAAAAAu6b4RX1/YhwfpP2hfAvNntXq67BL5r8ok8c4d8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZUevnyuAAAAAAAAAAAAAAAAAAAAAAAF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflEnjnDvgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADKj18+VwAAAAAAAAAAAAAAAAAAAAAAAu6b4RX1/YhwfpP2hfAvNntXq67BL5r8ok8c4d8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZUevnyuAAAAAAAAAAAAAAAAAAAAAAAF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflEnjnDvgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADKj18+VwAAAAAAAAAAAAAAAAAAAAAAAu6b4RX1/YhwfpP2hfAvNntXq67BL5r8ok8c4d8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZUevnyuAAAAAAAAAAAAAAAAAAAAAAAF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflEnjnDvgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADKj18+VwAAAAAAAAAAAAAAAAAAAAAAAu6b4RX1/YhwfpP2hfAvNntXq67BL5r8ok8c4d8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZUevnyuAAAAAAAAAAAAAAAAAAAAAAAF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflEnjnDvgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADKj18+VwAAAAAAAAAAAAAAAAAAAAAAAu6b4RX1/YhwfpP2hfAvNntXq67BL5r8ok8c4d8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZUevnyuAAAAAAAAAAAAAAAAAAAAAAAF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflEnjnDvgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADKj18+VwAAAAAAAAAAAAAAAAAAAAAAAu6b4RX1/YhwfpP2hfAvNntXq67BL5r8ok8c4d8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZUevnyuAAAAAAAAAAAAAAAAAAAAAAAF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflEnjnDvgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADKj18+VwAAAAAAAAAAAAAAAAAAAAAAAu6b4RX1/YhwfpP2hfAvNntXq67BL5r8ok8c4d8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZUevnyuAAAAAAAAAAAAAAAAAAAAAAAF3TfCK+v7EOD9J+0L4F5s9q9XXYJfNflEnjnDvjZxuyu7VFZenToNW7ILcxFmPbHVEfTlg8foJKwz42RpJ7epZmoRnNLe4rQyljCdr50iE+pBuxlm24ptW5GS64V5jBJWdjb0aqqQUluZ2U1a7bWkSuYWlDsxwmm1r90jP1xkwhHM7FuJrKjTc3uirnFvXOVdrLrHlpW/DcU04pHumafMs88BKNnYrh6yq01UW6Sudz1NwqOPbd8jr7w6pruSV5kI258S0eST2iuXS5jjib1XTyy0V78H4FbuLOM8/QWEoZL1ADcn1IBY5MyLryAACgyWSIzxnkBUttUabl6ds/Z0t1t13hIe3tZ24XnHvER+QyVKeR2IWBxscTTzxTSvbUqSMj6HkYyaXGmtKW+opTjEBKEoYTvkyXj2tNp9VHz9OgyU6bnuIONx9PDRvPjuS3ssLPQE2D3RSLOvmsy5LcRDkV7ftcdPBbk4zj1wL5UGuKZGobXjPN1JxcYuWq4Ip7+nfpLmRUyXEOSIxkS1N52nuSSuWcH5jHOOV2J2ExKr0lUjomfbNEbtM3ZpmxsuSUxCg7/8AUEajxxDR/R8xXJpctlirVcmWWkb34eHic6l0/K0/cPVUpxDrzKUKU41nb407i97B+YVIZXYYLFxxFJVI3SfMqiMj6HkYyWcgUAAyo9fPlcAAAAAAAAAAAAAAAAAAAAAAALum+EV9f2IcH6T9oXwLzZ7V6uuwS+a/KJeUqmE3VeqR/ATKZN3PTbxCzkc9Dejt8Sn0Urb8r8jadokGNI7TnWbx52NCkoaTFfbRxDwaCSkkpPljiZyJNdfaa7jR7HquOATpJOSvdXt/dCfB0tXaZXq6WlCLOVQss9x70glJI3m95uG305Z/wL1TUM3GxHq4+eK6CPuRqt3t3O1rndEZiT1aG1McZmLZzJxsSu7oJtDpI34c2Fyz4P8AIqtckuNzHUlKn7TQu5QjC6vrbdp+pJ7xG1Bf6xoZ8CImJCaefjyW2iQ8h1B++pzqZqzn/wDgrfNKUXbQx5JYejQrQlLNJpNX0a5WKiNBg3GidIFKYZaXKtEQ5D7TaW1qaTvRhSi5mZkXX1GNJShHxJk6sqOKr5W3lp5km766FvqF/SLb13SWUiqYissmishx47iJbD6E5QanNuDz1GSpk1TsQ8HHEtU6sFUcm+s21la8LlJqWezUaG0+UWuh94uK1TUuUtojdIkpL3D5YVlwzyMdSWWC0WqJ2CpOti6uaUrU6l0r6f3Q0siVCha7pqJqqgHBtYjappqjpNxSjQoi8XQscPpgZm0pqNlZo1cISnhKlZznmhJ2103r+Sh7nA0zprUN3BiMPTmbZyBHXJQTyWGErIiwlX69f0GKyhFtb72Nh0k8VXpUptqLpKTs7Xdio7Sa+CgqO2jR0Q3reEUiXGaLagnMJPclPlneMeIitHzRN2LWm+kpybkqc7JvkTUSWNM9n9LYwoUWRMuX3O+SJbRPYSgzImiz05F/xF18lNNcTA4PFYypCUpKNNKyTt9TXTqmtndpU+RNaac9nU7UiO08Rqa4mVESloLJqJPoJDinUd+CNNSxE6eBio3Weq07b7f7MTrKfpyw03FeTNr5WomX9rrla0tlC46iP3iUkuaeQjVXFx4Zu43uzaVenXayzjRa/G72Z3aWQ472VapahkapZPNqfSj3jYwjPTnjaS/8itP7qRZj2ltCi5e7Z28df9GS000r27VvJQfC77HSbhF4d3ELBbumeQj0/eXibnGy+ymuOSXkeud8jW3aBfaanV0RyD3dTnF4RcfiEhvxG5zMz8fL0wQ2F81RxaVjjOjlRwdKvCUs2bnpx4GSjJYe7LYMhcdkpUe3ZjIkpbSl020rI/EvqfUR1919TczbjtCSu8rpN2vpexoZVPW2nbTORPQh5qLDRISw5zSpaW0EncXmRbs4GZxTra8jWwxM6Wy45NHKbV/qzN6ssdOWOl1G5MrZOoI8kjjqrWXGcx1HhTayUkvd59fQYasouPDN3Gz2fRr08RpGoqLjrnaevNGBEQ6IADKj18+VwAAAAAAAAAAAAAAAAAAAAAAAu6b4RX1/YhwfpP2hfAvNntXq67BL5r8ok8c4d8ayF2oawiQ2opPsyExy2sOyGUuOIL5KP7iQsTNGnq7Cw05OVmr77OyIMTXGpo1vJtkyuLLmp2TCdQlTbqCLBJU3yTgi5FgWKtJO5IqbLoSpqna0Y7rb19TmbrjUUyygWDrraV1h7oDDbZIYaP5NkDrSbvyFPZdGEJQSfX9531f1O2f2h6pnV70F99skyS2S322kIeeSX8rjiepY5CrryasY6Wx8PTmppPTcr6LwRWr1DaKpYtNxEphQ3jkx9qcOJcPJ539f5hZndrcCUsHTVV1fxSVnyt4FrL7SNUy4bkaQuOtTzRsPSu7t8dTZltNJr+ZfIZHiJMiU9i4eErrNo72zO1/AqbO/srKBXwJaknGrGzZiElO0yQeC8R+fukMcptpLkTKGEhSnKcd83dkt/Wl+/dw7pxxvv8BBNRlE2RJJKSMiynz98xc6sr34owx2ZRjSlSV8k3d6n3X651DAkz3mltOIs3DemxnmkuMLcM87th9P2FY1pL6ltbZVGoop3WRWTTs7eJAvb+1vZ3fbJ7ivEkm0ERElCEF0ShJciIWTm5O7JGFwlOhHLBWROp9b6gqa5VdFcaXE38VtuQ0l7hOf1t7uh+YujWlFWMGI2XRrTzyvm3aO113hzXOpl3zd93okWbbZM8VKCJKmy/lWjoefMOmlmzcQtlUFR6G3Uvf6nxe6vuLuOiNLKO1HbXxSajMpaI3MY3GZczPB+oTquRdhNnU6DzRzN2tq76Eeg1Jc0Ew5dW/wXFFtcSZEpC0+ikn1FsKjjuMmLwVLERy1FdFja9oep7PuyZDrKGYryJLTDLSUI4rZ5SpXUzwfzF8q8mRcPsehSvZO8la7fBnSxrfUDF/Jv23G/aUtBtvLNsjRtMklyT5e4Qoq0s2biZJbLoyoqi75Ivn/AHmQ06htE0XsNK0lX9472REnx8Uuh7xbneXLwMzwdPpel/Ha30LCdr7U0yzhWi3227GARpaktNpQpRK5HxOpLyRdOgvdeTd+KI9LZNCEJU7Nwlwb8uR13mtbu6iHEllGbYUsnXEx2ENGtxPRSlFkz6ik6zkXYXZlKhLNHM3a2rvoUIxGwAAyo9fPlcAAAAAAAAAAAAAAAAAAAAAAALum+EV9f2IcH6T9oXwLzZ7V6uuwS+a/KJPHOHfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/2Q==';
+let LOGO_SRC = LOGO_DEF;
+function paintLogos(){
+  $$('[data-logo]').forEach(d=>{
+    d.innerHTML = LOGO_SRC ? `<img src="${LOGO_SRC}" alt="Servicio de Registro Civil e Identificación">` : LOGO_SVG;
+  });
+}
+
+/* ==================================================================
+   ESPECIFICACIÓN DEL PANEL IZQUIERDO
+   f: [nombre en el documento, etiqueta, tipo, ancho]
+   tipos: '' texto · rutb · dv · mark · fecha · hora · money · code · region · comuna · ro
+   ================================================================== */
+const GRUPOS = {
+pe:[
+ {h:'HOJA 1 · Identificación de la solicitud', f:[
+  ['pe.of.oficina','Oficina'],['pe.of.numero','Número'],
+  ['pe.of.fecha','Fecha','fecha'],['pe.of.hora','Hora','hora']]},
+
+ {h:'HOJA 1 · Datos del causante', f:[
+  ['pe.cau.run','R.U.N. (sin dígito verificador)','rutb'],['pe.cau.dv','Dígito verificador','dv'],
+  ['pe.cau.esrun','Casilla R.U.N.','mark'],['pe.cau.esrut','Casilla R.U.T.','mark'],
+  ['pe.cau.appat','Ap. paterno'],['pe.cau.apmat','Ap. materno'],
+  ['pe.cau.nombres','Nombres','','w2'],['pe.cau.oficio','Actividad, profesión u oficio','','w2'],
+  ['pe.cau.fdef.d','Fecha defunción · DD'],['pe.cau.fdef.m','Fecha defunción · MM'],
+  ['pe.cau.fdef.a','Fecha defunción · AAAA'],['pe.cau.fnac.d','Fecha nacimiento · DD'],
+  ['pe.cau.fnac.m','Fecha nacimiento · MM'],['pe.cau.fnac.a','Fecha nacimiento · AAAA'],
+  ['pe.cau.ecivil','Estado civil','code'],['pe.cau.nac','Nacionalidad','code']]},
+
+ {h:'HOJA 1 · Partida de defunción', f:[
+  ['pe.def.circ','Circunscripción'],['pe.def.tiporeg','Tipo de registro'],
+  ['pe.def.anio','Año'],['pe.def.ninsc','N° inscripción'],
+  ['pe.def.lugar','Lugar de la defunción','','w2']]},
+
+ {h:'HOJA 1 · Último domicilio del causante', f:[
+  ['pe.dom.calle','Calle','','w2'],['pe.dom.numero','N°'],['pe.dom.letra','Letra'],
+  ['pe.dom.resto','Resto de domicilio','','w2'],
+  ['pe.dom.comuna','Comuna','comuna','','pe.dom.region'],['pe.dom.region','Región','region'],
+  ['pe.reg.patrimonial','Régimen patrimonial','code','w2'],
+  ['pe.reg.subinsc','Subinscripciones matrimonio','code','w2']]},
+
+ {h:'HOJA 1 · Datos del solicitante', f:[
+  ['pe.sol.run','R.U.N. (sin dígito verificador)','rutb'],['pe.sol.dv','Dígito verificador','dv'],
+  ['pe.sol.esrun','Casilla R.U.N.','mark'],['pe.sol.esrut','Casilla R.U.T.','mark'],
+  ['pe.sol.nombres','Nombres','','w2'],
+  ['pe.sol.appat','Ap. paterno'],['pe.sol.apmat','Ap. materno'],
+  ['pe.sol.nac','Nacionalidad','code'],['pe.sol.medio','Medio de contacto','code'],
+  ['pe.sol.calle','Calle','','w2'],['pe.sol.numero','N°'],['pe.sol.letra','Letra'],
+  ['pe.sol.resto','Resto de domicilio','','w2'],
+  ['pe.sol.comuna','Comuna','comuna','','pe.sol.region'],['pe.sol.region','Región','region'],
+  ['pe.sol.email','Correo electrónico'],['pe.sol.fono','Teléfono']]},
+
+ {h:'HOJA 1 · Datos del representante o cesionario', f:[
+  ['pe.rep.run','R.U.N. (sin dígito verificador)','rutb'],['pe.rep.dv','Dígito verificador','dv'],
+  ['pe.rep.esrun','Casilla R.U.N.','mark'],['pe.rep.esrut','Casilla R.U.T.','mark'],
+  ['pe.rep.appat','Ap. paterno'],['pe.rep.apmat','Ap. materno'],
+  ['pe.rep.nombres','Nombres','','w2'],
+  ['pe.rep.tipo','Tipo representante','code'],['pe.rep.cesionario','Cesionario','code'],
+  ['pe.rep.docfund','Documento fundante','code'],['pe.rep.autorizante','Autorizante'],
+  ['pe.rep.fecha','Fecha','fecha'],
+  ['pe.rep.calle','Calle'],['pe.rep.numero','N°'],['pe.rep.letra','Letra'],
+  ['pe.rep.resto','Resto de domicilio','','w2'],
+  ['pe.rep.comuna','Comuna','comuna','','pe.rep.region'],['pe.rep.region','Región','region'],
+  ['pe.rep.email','Correo electrónico'],['pe.rep.fono','Teléfono']]},
+
+ {t:'pe_her', h:'HOJAS 1 y 2 · Datos de los herederos (filas 1 a 20)'},
+
+ {h:'HOJA 2 · Observaciones', f:[
+  ['pe.obs.1','Observaciones · línea 1','','w2'],
+  ['pe.obs.2','Observaciones · línea 2','','w2'],
+  ['pe.obs.3','Observaciones · línea 3','','w2']]},
+
+ {h:'HOJA 3 · Antecedentes del inventario', f:[
+  ['pe.inv.oficina','Oficina'],['pe.inv.numero','Número'],
+  ['pe.inv.fecha','Fecha','fecha'],['pe.inv.hora','Hora','hora'],
+  ['pe.inv.hojas','Inventario consta de (hojas)'],
+  ['pe.inv.beneficio','Acepta con beneficio de inventario','code'],
+  ['pe.inv.presuncion','Presunción 20 % (menaje)','code']]},
+
+ {t:'pe_br',      h:'HOJA 3 · A1 Bienes raíces'},
+ {t:'pe_veh',     h:'HOJA 3 · B1 Bienes muebles · vehículos'},
+ {t:'pe_menaje',  h:'HOJA 3 · B2 Bienes muebles · menaje'},
+ {t:'pe_excl',    h:'HOJA 3 · C1 Bienes inmuebles excluidos de avalúo fiscal'},
+ {t:'pe_muebles', h:'HOJA 3 · C2 Otros bienes muebles'},
+ {t:'pe_otros',   h:'HOJA 3 · C3 Otros bienes (acciones, valores, depósitos, bonos)'},
+ {t:'pe_pasivos', h:'HOJA 3 · 2.- Pasivos · deudas acreditadas'},
+
+ {h:'HOJA 4 · Arancel del SRCeI', f:[
+  ['pe.ar.oficina','Oficina'],['pe.ar.numero','Número'],
+  ['pe.ar.fecha','Fecha','fecha'],['pe.ar.hora','Hora','hora'],
+  ['pe.ar.utm','Valor U.T.M. $','money'],
+  ['pe.ar.activos','Total activos (calculado)','ro'],
+  ['pe.ar.pasivos','Total pasivos (calculado)','ro'],
+  ['pe.ar.masa','Total masa hereditaria (calculado)','ro'],
+  ['pe.ar.arancel','Valor arancel SRCeI (calculado)','ro']]},
+
+ {h:'HOJA 4 · Declaración exento / afecto', f:[
+  ['pe.decl.causante','Nombre del causante en la declaración','','w2'],
+  ['pe.decl.exentas','Exentas todas las asignaciones','mark'],
+  ['pe.decl.algunas','Afectas algunas de las asignaciones','mark'],
+  ['pe.decl.todas','Afectas todas las asignaciones','mark']]}
+],
+mod:[
+ {h:'HOJA 1 · Identificación', f:[
+  ['mod.of.oficina','Oficina'],['mod.of.nsolicitud','Nro. solicitud de modificación'],
+  ['mod.of.fecha','Fecha','fecha']]},
+
+ {h:'HOJA 1 · Datos del causante', f:[
+  ['mod.cau.run','Run','rut'],['mod.cau.ap1','Primer apellido'],
+  ['mod.cau.ap2','Segundo apellido'],['mod.cau.nombres','Nombres']]},
+
+ {h:'HOJA 1 · Datos del solicitante', f:[
+  ['mod.sol.run','Run','rut'],['mod.sol.ap1','Primer apellido'],
+  ['mod.sol.ap2','Segundo apellido'],['mod.sol.nombres','Nombres'],
+  ['mod.sol.domicilio','Domicilio','','w2'],
+  ['mod.sol.comuna','Comuna','comuna'],['mod.sol.fono','Teléfono'],
+  ['mod.sol.email','Correo electrónico','','w2']]},
+
+ {h:'HOJA 1 · Datos del representante', f:[
+  ['mod.rep.run','Run','rut'],['mod.rep.ap1','Primer apellido'],
+  ['mod.rep.ap2','Segundo apellido'],['mod.rep.nombres','Nombres'],
+  ['mod.rep.domicilio','Domicilio','','w2'],
+  ['mod.rep.comuna','Comuna','comuna'],['mod.rep.fono','Teléfono'],
+  ['mod.rep.email','Correo electrónico','','w2']]},
+
+ {h:'HOJA 1 · Adjunta y beneficio de inventario', f:[
+  ['mod.adj.poder','Poder o mandato'],['mod.adj.otros','Otros'],
+  ['mod.adj.notaria','Notaría'],['mod.adj.f.d','Fecha · DD'],
+  ['mod.adj.f.m','Fecha · MM'],['mod.adj.f.a','Fecha · AAAA'],
+  ['mod.beneficio','Acepta con beneficio de inventario (SI / NO)','','w2']]},
+
+ {t:'mod_br',      h:'HOJA 1 · A1.- Bienes raíces'},
+ {t:'mod_veh',     h:'HOJA 2 · B1.- Vehículos'},
+ {t:'mod_menaje',  h:'HOJA 2 · B2.- Menaje'},
+ {t:'mod_excl',    h:'HOJA 2 · C1.- Bienes inmuebles excluidos de avalúo fiscal'},
+ {t:'mod_muebles', h:'HOJA 2 · C2.- Otros bienes muebles'},
+ {t:'mod_otros',   h:'HOJA 2 · C3.- Otros bienes'},
+ {t:'mod_armas',   h:'HOJA 2 · C4.- Otros activos (armas de fuego)'},
+ {t:'mod_deudas',  h:'HOJA 3 · 2.- Deudas acreditadas'},
+
+ {h:'HOJA 3 · Declaración exento / afecto', f:[
+  ['mod.decl.exentas','Exenta de todas las asignaciones','mark'],
+  ['mod.decl.algunas','Afectas algunas de las asignaciones','mark'],
+  ['mod.decl.todas','Afectas todas las asignaciones','mark']]}
+]};
+
+/* etiquetas de columnas para las tablas espejo */
+const COL = {
+ run:'R.U.N. / R.U.T.', nombres:'Nombres', ap_pat:'Ap. Paterno', ap_mat:'Ap. Materno',
+ f_nac:'F. Nacimiento', f_def:'F. Defunción', calidad:'Calidad heredero',
+ run_rep:'RUN represent./transm.', domicilio:'Domicilio', comuna:'Comuna', region:'Región',
+ cedente:'Cedente', tipob:'Tipo bien (A/N)', rol:'ROL SII', fadq:'Fecha adquisición',
+ fojas:'Fojas', numero:'Número', anio:'Año', conservador:'Conservador', ps:'P/S',
+ val:'Valoración $', exe:'Exención $', accion:'Acción (A/E)', desc:'Descripción del bien',
+ refbr:'Referencia BR', institucion:'Institución', ncert:'N° Certificado',
+ ndoc:'N° Docum. o certificado', acreedor:'Acreedor', ppu:'PPU', codsii:'Código SII',
+ tipo:'Tipo', marca:'Marca', modelo:'Modelo', nident:'N° Identificación',
+ hurto:'Hurto/pérdida'
+};
+
+/* ==================================================================
+   CONSTRUCCIÓN DEL PANEL IZQUIERDO
+   ================================================================== */
+const docEl = n => document.querySelector(`[name="${CSS.escape(n)}"]`);
+
+/* opciones tomadas de la leyenda impresa del propio formulario */
+function opcionesCodigo(name){
+  const el = docEl(name);
+  if(!el) return [];
+  const cont = el.closest('.codebox') || el.closest('div');
+  let leg = cont ? cont.querySelector('.leg') : null;
+  if(!leg && cont) leg = cont.parentElement && cont.parentElement.querySelector('.leg');
+  if(!leg) return [];
+  return leg.innerHTML.split(/<br\s*\/?>/i)
+    .map(t=>t.replace(/<[^>]*>/g,'').trim()).filter(Boolean)
+    .map(t=>[ (t.match(/^(\d+)/)||['',''])[1], t ]);
+}
+
+function selRegion(){
+  return REGIONES.map(r=>`<option value="${r[0]}">${r[0]}</option>`).join('');
+}
+function selComunaTodas(){
+  return REGIONES.map(r=>
+    `<optgroup label="${r[0]}">`+r[1].map(c=>`<option value="${c}">${c}</option>`).join('')+`</optgroup>`
+  ).join('');
+}
+function selComunaDe(reg){
+  const l = comunasDe(reg);
+  return l.length ? l.map(c=>`<option value="${c}">${c}</option>`).join('') : selComunaTodas();
+}
+
+function widget(name, tipo, pair){
+  const d = docEl(name);
+  if(!d) return null;
+  let el;
+  if(tipo==='code'){
+    el = document.createElement('select');
+    el.innerHTML = '<option value="">—</option>' +
+      opcionesCodigo(name).map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
+  } else if(tipo==='mark'){
+    el = document.createElement('select');
+    el.innerHTML = '<option value="">— no —</option><option value="X">X  (marcar)</option>';
+  } else if(tipo==='region'){
+    el = document.createElement('select');
+    el.innerHTML = '<option value="">—</option>'+selRegion();
+  } else if(tipo==='comuna'){
+    el = document.createElement('select');
+    el.dataset.pair = pair||'';
+    el.innerHTML = '<option value="">—</option>'+(pair?selComunaDe(REGION_DEF):selComunaTodas());
+  } else {
+    el = document.createElement('input');
+    el.type='text';
+    el.className = d.className.replace(/\bmid\b/,'').trim();
+    if(d.maxLength>0) el.maxLength = d.maxLength;
+    if(tipo==='ro'){ el.readOnly=true; el.classList.add('money'); }
+    if(tipo==='money') el.classList.add('money');
+    if(tipo==='fecha'){ el.classList.add('fecha'); el.placeholder='dd/mm/aaaa'; }
+    if(tipo==='hora'){ el.classList.add('hora'); el.placeholder='hh:mm'; }
+    if(tipo==='rutb'){ el.classList.add('rutb'); el.maxLength=10; el.placeholder='12.345.678'; el.inputMode='numeric'; }
+    if(tipo==='rut'){  el.classList.add('rut');  el.maxLength=12; el.placeholder='12.345.678-9'; el.inputMode='text'; }
+    if(tipo==='dv')   el.maxLength=1;
+    /* las columnas de RUT de las tablas también llevan la máscara */
+    if(el.classList.contains('rut') && !tipo){ el.maxLength=12; el.placeholder='12.345.678-9'; }
+  }
+  el.dataset.bind = name;
+  el._twin = d; d._twin = el; d.readOnly = true;
+  return el;
+}
+
+function tablaEspejo(id){
+  const tablas = $$(`table[data-id="${id}"]`);
+  if(!tablas.length) return null;
+  const keys = tablas[0].dataset.keys.split(',');
+  const num  = tablas[0].dataset.num !== '0';
+  const wrap = document.createElement('div');
+  wrap.className='ftbl-w';
+  const tb = document.createElement('table');
+  tb.className='ftbl';
+  tb.innerHTML = '<thead><tr>'+(num?'<th>N°</th>':'<th>Fila</th>')+
+     keys.map(k=>`<th>${COL[k]||k}</th>`).join('')+'</tr></thead>';
+  const body=document.createElement('tbody');
+  let visual=0;
+  tablas.forEach(t=>{
+    $$('tbody tr',t).forEach(tr=>{
+      visual++;
+      const first = $('input',tr);
+      const rowN = (first.name.match(/\[(\d+)\]/)||[0,visual])[1];
+      const ntr = document.createElement('tr');
+      ntr.innerHTML = `<td class="n">${rowN}</td>`;
+      keys.forEach(k=>{
+        const td=document.createElement('td');
+        const nm = `${id}[${rowN}].${k}`;
+        let w;
+        if(k==='comuna')      w = widget(nm,'comuna');
+        else if(k==='region') w = widget(nm,'region');
+        else                  w = widget(nm,'');
+        if(w) td.appendChild(w);
+        ntr.appendChild(td);
+      });
+      body.appendChild(ntr);
+    });
+  });
+  tb.appendChild(body);
+  wrap.appendChild(tb);
+  return wrap;
+}
+
+function construirFormulario(doc){
+  const host = $('#form-'+doc);
+  host.innerHTML='';
+  GRUPOS[doc].forEach(g=>{
+    const det=document.createElement('details');
+    det.className='grp'; det.open=true;
+    det.innerHTML=`<summary>${g.h}</summary>`;
+    const body=document.createElement('div'); body.className='body';
+    if(g.t){
+      const t=tablaEspejo(g.t);
+      if(t) body.appendChild(t);
+    } else {
+      const grid=document.createElement('div'); grid.className='fgrid';
+      g.f.forEach(f=>{
+        const [name,label,tipo,ancho,pair]=f;
+        const w=widget(name,tipo||'',pair);
+        if(!w) return;
+        const ff=document.createElement('div');
+        ff.className='ff'+(ancho==='w2'?' w2':'');
+        const lb=document.createElement('label'); lb.textContent=label;
+        ff.appendChild(lb); ff.appendChild(w);
+        grid.appendChild(ff);
+      });
+      body.appendChild(grid);
+    }
+    det.appendChild(body);
+    host.appendChild(det);
+  });
+}
+
+/* ==================================================================
+   SINCRONIZACIÓN  izquierda  <->  vista previa
+   ================================================================== */
+function opcionExiste(sel,v){
+  return Array.from(sel.options).some(o=>o.value===v);
+}
+function sincronizarDesdeDocumento(){
+  $$('[data-bind]').forEach(l=>{
+    const d=l._twin; if(!d) return;
+    if(l.tagName==='SELECT'){
+      if(d.value && !opcionExiste(l,d.value)){
+        const o=document.createElement('option'); o.value=d.value; o.textContent=d.value;
+        l.appendChild(o);
+      }
+      l.value=d.value;
+    } else l.value=d.value;
+  });
+}
+
+function refrescarComunas(regionName, valor){
+  $$(`[data-bind][data-pair="${regionName}"]`).forEach(sel=>{
+    const actual=sel.value;
+    sel.innerHTML='<option value="">—</option>'+selComunaDe(valor);
+    if(actual && !opcionExiste(sel,actual)){
+      const o=document.createElement('option'); o.value=actual; o.textContent=actual; sel.appendChild(o);
+    }
+    sel.value=actual;
+  });
+}
+
+/* ==================================================================
+   R.U.T. CON PUNTOS Y GUION AUTOMÁTICOS MIENTRAS SE ESCRIBE
+   ================================================================== */
+/* Rut completo: hasta 9 caracteres significativos (8 del cuerpo + dígito
+   verificador). El guion aparece cuando ya hay cuerpo suficiente o cuando
+   la persona lo escribe.                                               */
+function fmtRutVivo(v){
+  const bruto = String(v||'');
+  const guion = bruto.indexOf('-')>=0;
+  let c = limpiaRut(bruto).slice(0,9);
+  if(!c) return '';
+  if(guion || c.length>=8){
+    const cuerpo=c.slice(0,-1), dv=c.slice(-1);
+    return (cuerpo?miles(cuerpo):'')+'-'+dv;
+  }
+  return miles(c);
+}
+/* Solo el cuerpo (el dígito verificador va en su propio cuadro) */
+function fmtRutCuerpoVivo(v){
+  const c=String(v||'').replace(/\D/g,'').slice(0,8);
+  return c?miles(c):'';
+}
+/* aplica la máscara conservando la posición del cursor */
+function mascaraRut(el, completo){
+  const pos = el.selectionStart===null ? el.value.length : el.selectionStart;
+  const signifAntes = limpiaRut(el.value.slice(0,pos)).length;
+  el.value = completo ? fmtRutVivo(el.value) : fmtRutCuerpoVivo(el.value);
+  let i=0, n=0;
+  while(i<el.value.length && n<signifAntes){
+    if(/[0-9kK]/.test(el.value[i])) n++;
+    i++;
+  }
+  while(i<el.value.length && /[.\-]/.test(el.value[i])) i++;
+  try{ el.setSelectionRange(i,i); }catch(e){}
+}
+/* dígito verificador automático en su cuadro (formulario de Solicitud) */
+function dvAutomatico(el){
+  const cuerpo = el.value.replace(/\D/g,'');
+  const dvDoc = docEl(String(el.dataset.bind||'').replace(/\.run$/,'.dv'));
+  if(!dvDoc) return;
+  dvDoc.value = cuerpo.length>=7 ? dvRut(cuerpo) : '';
+  if(dvDoc._twin) dvDoc._twin.value = dvDoc.value;
+}
+/* aviso discreto si el dígito verificador no calza (solo en pantalla) */
+function marcarRut(el){
+  const c = limpiaRut(el.value);
+  let ok = true;
+  if(c.length>=8){
+    const cuerpo=c.slice(0,-1), dv=c.slice(-1);
+    ok = /^\d+$/.test(cuerpo) && dvRut(cuerpo)===dv;
+  }
+  el.classList.toggle('rut-mal', !ok);
+  el.title = ok ? '' : 'El dígito verificador no corresponde a este número';
+}
+
+document.addEventListener('input', e=>{
+  const el=e.target;
+  if(!el.dataset || !el.dataset.bind) return;
+  if(el.classList.contains('rut')){ mascaraRut(el,true); marcarRut(el); }
+  else if(el.classList.contains('rutb')){ mascaraRut(el,false); dvAutomatico(el); }
+  if(el._twin) el._twin.value = el.value;
+  recalc(); sincronizarCalculados(); autosave();
+},false);
+
+document.addEventListener('change', e=>{
+  const el=e.target;
+  if(!el.dataset || !el.dataset.bind) return;
+  if(el._twin) el._twin.value = el.value;
+  const n=el.dataset.bind;
+  if(/\.region$/.test(n)) refrescarComunas(n, el.value);
+  /* una sola alternativa en las declaraciones */
+  const m=n.match(/^(pe|mod)\.decl\.(exentas|algunas|todas)$/);
+  if(m && el.value){
+    ['exentas','algunas','todas'].forEach(k=>{
+      if(k===m[2]) return;
+      const o=$(`[data-bind="${m[1]}.decl.${k}"]`);
+      if(o){ o.value=''; if(o._twin) o._twin.value=''; }
+    });
+  }
+  recalc(); autosave();
+},false);
+
+document.addEventListener('blur', e=>{
+  const el=e.target;
+  if(!el.dataset || !el.dataset.bind) return;
+  if(el.classList.contains('rutb') && el.value.trim()!==''){
+    el.value = fmtRutCuerpoVivo(el.value);
+    dvAutomatico(el);
+  }
+  if(el.classList.contains('rut') && el.value.trim()!==''){
+    el.value = fmtRutVivo(el.value);
+    marcarRut(el);
+  }
+  if(el._twin) el._twin.value = el.value;
+  autosave();
+}, true);
+
+/* los totales calculados también se copian al panel izquierdo */
+function sincronizarCalculados(){
+  $$('[data-tot]').forEach(d=>{ if(d._twin) d._twin.value = d.value!==undefined ? d.value : d.textContent; });
+}
+
+/* clic en la vista previa → lleva al campo correspondiente */
+$('#pane-prev').addEventListener('click', e=>{
+  const el=e.target;
+  if(el.tagName==='INPUT' && el._twin){
+    el._twin.focus();
+    el._twin.scrollIntoView({block:'center',behavior:'smooth'});
+  }
+});
+
+/* ==================================================================
+   INTEGRACIÓN CON LO EXISTENTE
+   ================================================================== */
+const _showDoc = showDoc;
+showDoc = function(d){
+  _showDoc(d);
+  $('#form-pe').hidden  = d!=='pe';
+  $('#form-mod').hidden = d!=='mod';
+};
+
+const _apply = apply;
+apply = function(d){
+  _apply(d);
+  LOGO_SRC = (d && d.logo) || LOGO_SRC;
+  paintLogos();
+  sincronizarDesdeDocumento();
+  sincronizarCalculados();
+};
+
+const _collect = collect;
+collect = function(){
+  const d=_collect();
+  if(LOGO_SRC && LOGO_SRC!==LOGO_DEF) d.logo=LOGO_SRC;
+  return d;
+};
+
+$('#btn-logo').addEventListener('click',()=>$('#filelogo').click());
+$('#filelogo').addEventListener('change',ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ LOGO_SRC=r.result; paintLogos(); autosave(); toast('Logotipo cargado.'); };
+  r.readAsDataURL(f); ev.target.value='';
+});
+
+$('#btn-clear').addEventListener('click',()=>{
+  setTimeout(()=>{ sincronizarDesdeDocumento(); sincronizarCalculados(); },0);
+});
+
+/* ==================================================================
+   ARRANQUE DEL PANEL IZQUIERDO
+   ================================================================== */
+let GUARDADO = null;
+try{ GUARDADO = JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){}
+if(GUARDADO && GUARDADO.logo) LOGO_SRC = GUARDADO.logo;
+
+paintLogos();
+construirFormulario('pe');
+construirFormulario('mod');
+$('#form-mod').hidden = DOC!=='mod';
+$('#form-pe').hidden  = DOC!=='pe';
+
+/* Región del Maule por defecto */
+['pe.dom.region','pe.sol.region','pe.rep.region'].forEach(n=>{
+  const d=docEl(n);
+  if(d && !d.value){ d.value=REGION_DEF; if(d._twin) d._twin.value=REGION_DEF; }
+  refrescarComunas(n, REGION_DEF);
+});
+
+if(!(GUARDADO && GUARDADO.zoom)) $('#zoom').value='0.6';
+applyZoom();
+sincronizarDesdeDocumento();
+recalc();
+sincronizarCalculados();
+</script>
+</body>
+</html>
