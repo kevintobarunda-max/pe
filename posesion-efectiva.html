@@ -115,9 +115,9 @@ table.ftbl tr:nth-child(even) td{background:#fafbfd}
 .pane-prev input:focus{outline:2px solid #0b3f7a;outline-offset:-1px}
 
 /* ---------- logotipo ---------- */
-.logo{width:26mm;height:24mm;overflow:hidden;display:block}
-.logo img{width:100%;height:100%;object-fit:contain;display:block}
-.logo svg{width:100%;height:100%;display:block}
+.logo{width:25mm;display:block}
+.logo img{width:100%;height:auto;display:block}
+.logo svg{width:100%;height:auto;display:block}
 
 /* ==========================================================
    HOJA (réplica del documento)
@@ -197,11 +197,6 @@ table.frm .tall2{height:16mm}
 .nowrapcell{white-space:nowrap}
 
 /* ---- logotipo SRCeI (aproximación) ---- */
-.logo{width:26mm;height:22mm;border:.4pt solid #999;display:flex;flex-direction:column;overflow:hidden}
-.logo .l1{background:#0b3f7a;color:#fff;display:flex;gap:1mm;padding:1mm;flex:1 1 auto}
-.logo .l1 .esc{width:5mm;height:6mm;background:#fff;color:#0b3f7a;font-size:4.6pt;text-align:center;line-height:6mm}
-.logo .l1 .tx{font-size:3.5pt;line-height:1.25;font-weight:700}
-.logo .l2{background:#c8102e;height:5mm;color:#fff;font-size:3.4pt;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.6mm}
 
 /* ---- firmas / notas ---- */
 .firma-l{border-top:.5pt solid #000;width:70mm;margin:14mm auto 0;text-align:center;font-size:8pt;padding-top:1mm}
@@ -860,7 +855,7 @@ table.frm .tall2{height:16mm}
 
   <!-- ------------------------------- HOJA 1 ------------------------------- -->
   <div class="sheet port">
-    <div style="display:flex;justify-content:center">
+    <div style="display:flex;justify-content:flex-start">
       <div class="logo" data-logo></div>
     </div>
 
@@ -983,7 +978,7 @@ table.frm .tall2{height:16mm}
 
   <!-- ------------------------------- HOJA 2 ------------------------------- -->
   <div class="sheet port">
-    <div style="display:flex;justify-content:center">
+    <div style="display:flex;justify-content:flex-start">
       <div class="logo" data-logo></div>
     </div>
 
@@ -1393,9 +1388,9 @@ const comunasDe = r => (REGIONES.find(x=>x[0]===r)||[null,[]])[1];
    LOGOTIPO  (réplica vectorial + posibilidad de cargar el original)
    ================================================================== */
 const LOGO_SVG = `
-<svg viewBox="0 0 300 286" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
-  <rect x="0" y="0" width="132" height="286" fill="#0f5ba8"/>
-  <rect x="132" y="0" width="168" height="286" fill="#e4002b"/>
+<svg viewBox="0 0 300 272" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+  <rect x="0" y="0" width="132" height="272" fill="#0f5ba8"/>
+  <rect x="132" y="0" width="168" height="272" fill="#e4002b"/>
   <!-- escudo simplificado -->
   <g transform="translate(66,74)">
     <ellipse cx="0" cy="0" rx="46" ry="52" fill="none" stroke="#fff" stroke-width="2.5"/>
@@ -1412,7 +1407,7 @@ const LOGO_SVG = `
     <text x="150" y="120" font-size="26" textLength="132">Identificación</text>
     <text x="150" y="146" font-size="13" textLength="112">Ministerio de Justicia</text>
     <text x="150" y="164" font-size="13" textLength="120">y Derechos Humanos</text>
-    <text x="290" y="266" font-size="16" textLength="128" text-anchor="end">Gobierno de Chile</text>
+    <text x="290" y="256" font-size="16" textLength="128" text-anchor="end">Gobierno de Chile</text>
   </g>
 </svg>`;
 /* logotipo oficial del SRCeI incrustado (logo-registro-civil.jpg, 300x272) */
